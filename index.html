@@ -35,7 +35,7 @@
       background-color: rgba(56, 189, 248, 0.14) !important;
     }
     input, select {
-      font-size: 16px !important; /* Отключает авто-зум на iPhone при фокусе */
+      font-size: 16px !important;
     }
   </style>
 </head>
@@ -124,7 +124,7 @@
       </div>
     </div>
 
-    <!-- Кнопки добавления фото (мобильные + ПК) -->
+    <!-- Кнопки добавления фото -->
     <div id="dropZone" class="bg-slate-900/70 border-2 border-dashed border-slate-700 rounded-2xl p-4 transition">
       <input id="galleryInput" type="file" accept="image/*" multiple class="hidden" />
       <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
@@ -165,7 +165,6 @@
   </div>
 
   <script>
-    // Инициализация Telegram WebApp (если открыто как Mini App)
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     const isTelegramMiniApp = Boolean(tg && tg.initData !== undefined && tg.platform && tg.platform !== 'unknown');
 
@@ -183,7 +182,6 @@
       }
     }
 
-    // Динамический PWA-манифест (позволяет добавить на экран «Домой» на телефоне)
     const manifestData = {
       name: 'Сборка ДЗ в Word',
       short_name: 'ДЗ в Word',
@@ -202,7 +200,6 @@
     manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
     document.head.appendChild(manifestLink);
 
-    // Элементы интерфейса
     const lastNameEl = document.getElementById('lastName');
     const classNameEl = document.getElementById('className');
     const dateInputEl = document.getElementById('dateInput');
@@ -223,7 +220,6 @@
 
     let images = [];
 
-    // Установка сегодняшней даты и загрузка сохранённых полей
     const today = new Date();
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -252,7 +248,7 @@
     function getFormattedDate() {
       if (!dateInputEl.value) return 'Дата';
       const [y, m, d] = dateInputEl.value.split('-');
-      return `${d}.${m}.${y}`;
+      return `${d}.${m}`;
     }
 
     function getSubjectForFile() {
@@ -311,7 +307,6 @@
 
     updateMeta();
 
-    // Кнопки загрузки (Камера / Галерея)
     cameraBtn.addEventListener('click', () => cameraInput.click());
     galleryBtn.addEventListener('click', () => galleryInput.click());
 
@@ -360,7 +355,6 @@
       if (added > 0) haptic('medium');
     }
 
-    // Глобальный Drag & Drop и Paste для ПК
     let dragCounter = 0;
     window.addEventListener('dragenter', (e) => {
       e.preventDefault();
@@ -600,7 +594,6 @@
 
         haptic('success');
 
-        // На смартфонах пробуем открыть системное меню «Поделиться» (можно сразу кинуть в ТГ/чат)
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         if (isMobile && navigator.canShare && navigator.canShare({ files: [fileObj] })) {
           try {
@@ -610,7 +603,7 @@
             });
             return;
           } catch (shareErr) {
-            // Если пользователь отменил меню «Поделиться» или WebView заблокировал — скачиваем стандартно
+            // Игнорируем отмену
           }
         }
 
