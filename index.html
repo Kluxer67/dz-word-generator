@@ -158,7 +158,7 @@
       background: var(--ios-blue-soft); color: var(--ios-blue);
     }
 
-    /* Поля ввода */
+    /* Поля ввода и история названий */
     .field-label {
       display: block; font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
       letter-spacing: 0.04em; color: var(--ios-text-secondary); margin-bottom: 0.25rem; padding: 0 0.15rem;
@@ -176,16 +176,33 @@
     @media (min-width: 640px) { .grid-2-sm { grid-template-columns: 1fr 1fr; } }
     .space-y-3 { display: flex; flex-direction: column; gap: 0.75rem; }
 
+    .name-history-wrap { margin-top: 0.6rem; }
+    .name-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.3rem; max-height: 5.5rem; overflow-y: auto; }
+    .name-chip {
+      display: inline-flex; align-items: center; gap: 0.35rem; max-width: 100%;
+      background: var(--ios-input); border: 1px solid var(--ios-separator);
+      border-radius: 0.6rem; padding: 0.25rem 0.45rem 0.25rem 0.6rem;
+      font-size: 0.72rem; font-weight: 500; transition: border-color 0.2s, background-color 0.2s;
+    }
+    .name-chip:hover { border-color: var(--ios-blue); }
+    .name-chip-del {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 1.1rem; height: 1.1rem; border-radius: 50%;
+      font-size: 0.65rem; color: var(--ios-text-secondary);
+    }
+    .name-chip-del:hover { background: var(--ios-red-soft); color: var(--ios-red); }
+
     /* Segmented Control */
     .ios-segmented {
       position: relative; display: grid; grid-template-columns: 1fr 1fr;
       background-color: var(--ios-segment-bg); border-radius: 0.75rem; padding: 3px;
+      transition: all 0.25s ease;
     }
     .ios-segmented-thumb {
       position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
       background-color: var(--ios-segment-thumb); border-radius: 0.6rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-      transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.25s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+      transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.25s ease, box-shadow 0.25s ease;
       pointer-events: none;
     }
     .ios-segmented[data-active="manual"] .ios-segmented-thumb,
@@ -197,19 +214,34 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
     }
 
-    /* Liquid Glass */
+    /* Объёмное Liquid Glass */
     body.liquid-glass-on .ios-segmented {
       background: rgba(120, 120, 128, calc(0.10 + var(--glass-intensity) * 0.14));
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, calc(0.06 + var(--glass-intensity) * 0.12));
     }
     body.liquid-glass-on .ios-segmented-thumb {
-      background: linear-gradient(180deg, rgba(255, 255, 255, calc(0.62 - var(--glass-intensity) * 0.28)), rgba(255, 255, 255, calc(0.32 - var(--glass-intensity) * 0.18)));
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, calc(0.62 - var(--glass-intensity) * 0.28)) 0%,
+        rgba(255, 255, 255, calc(0.32 - var(--glass-intensity) * 0.18)) 100%
+      );
       backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(120% + var(--glass-intensity) * 80%));
       -webkit-backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(120% + var(--glass-intensity) * 80%));
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, calc(0.35 + var(--glass-intensity) * 0.55)), 0 4px 12px rgba(0, 0, 0, calc(0.08 + var(--glass-intensity) * 0.14));
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, calc(0.35 + var(--glass-intensity) * 0.55)),
+        inset 0 -1px 1px rgba(0, 0, 0, calc(0.05 + var(--glass-intensity) * 0.15)),
+        0 4px 12px rgba(0, 0, 0, calc(0.08 + var(--glass-intensity) * 0.14));
     }
     html.dark body.liquid-glass-on .ios-segmented-thumb {
-      background: linear-gradient(180deg, rgba(255, 255, 255, calc(0.24 - var(--glass-intensity) * 0.08)), rgba(255, 255, 255, calc(0.10 - var(--glass-intensity) * 0.04)));
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, calc(0.24 - var(--glass-intensity) * 0.08)) 0%,
+        rgba(255, 255, 255, calc(0.10 - var(--glass-intensity) * 0.04)) 100%
+      );
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, calc(0.25 + var(--glass-intensity) * 0.50)),
+        inset 0 -1px 1px rgba(0, 0, 0, calc(0.20 + var(--glass-intensity) * 0.30)),
+        0 4px 14px rgba(0, 0, 0, calc(0.25 + var(--glass-intensity) * 0.25));
     }
 
     /* iOS Switch */
@@ -217,23 +249,37 @@
     .ios-switch input { opacity: 0; width: 0; height: 0; }
     .ios-slider {
       position: absolute; cursor: pointer; inset: 0; background-color: var(--ios-switch-off);
-      transition: background-color 0.24s ease; border-radius: 999px;
+      transition: background-color 0.24s ease, box-shadow 0.24s ease; border-radius: 999px;
     }
     .ios-slider::before {
       position: absolute; content: ""; height: 1.65rem; width: 1.65rem; left: 0.125rem; bottom: 0.125rem;
       background-color: #FFFFFF; border-radius: 50%; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
-      transition: transform 0.26s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: transform 0.26s cubic-bezier(0.25, 1, 0.5, 1), background 0.25s ease, box-shadow 0.25s ease;
     }
     .ios-switch input:checked + .ios-slider { background-color: var(--ios-green); }
     .ios-switch input:checked + .ios-slider::before { transform: translateX(1.2rem); }
 
+    body.liquid-glass-on .ios-slider {
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, calc(0.10 + var(--glass-intensity) * 0.20));
+    }
     body.liquid-glass-on .ios-switch input:checked + .ios-slider {
       background: linear-gradient(135deg, rgba(52, 199, 89, calc(1 - var(--glass-intensity) * 0.22)), rgba(48, 209, 88, 0.92));
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, calc(0.2 + var(--glass-intensity) * 0.35)), 0 2px 10px rgba(52, 199, 89, calc(0.15 + var(--glass-intensity) * 0.30));
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, calc(0.2 + var(--glass-intensity) * 0.35)),
+        0 2px 10px rgba(52, 199, 89, calc(0.15 + var(--glass-intensity) * 0.30));
     }
     body.liquid-glass-on .ios-slider::before {
-      background: linear-gradient(180deg, rgba(255, 255, 255, calc(0.95 - var(--glass-intensity) * 0.32)), rgba(255, 255, 255, calc(0.75 - var(--glass-intensity) * 0.38)));
-      box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, calc(0.5 + var(--glass-intensity) * 0.5)), 0 3px 8px rgba(0, 0, 0, 0.2);
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, calc(0.95 - var(--glass-intensity) * 0.32)) 0%,
+        rgba(255, 255, 255, calc(0.75 - var(--glass-intensity) * 0.38)) 100%
+      );
+      backdrop-filter: blur(calc(2px + var(--glass-intensity) * 6px));
+      -webkit-backdrop-filter: blur(calc(2px + var(--glass-intensity) * 6px));
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 255, 255, calc(0.5 + var(--glass-intensity) * 0.5)),
+        inset 0 -1px 1.5px rgba(0, 0, 0, calc(0.08 + var(--glass-intensity) * 0.16)),
+        0 3px 8px rgba(0, 0, 0, calc(0.18 + var(--glass-intensity) * 0.14));
     }
 
     /* Главная кнопка */
@@ -250,12 +296,21 @@
     .ios-primary-btn {
       width: 100%; padding: 0.9rem 1.5rem; border-radius: 0.95rem;
       background-color: var(--ios-blue); color: #FFFFFF; font-size: 1rem; font-weight: 600;
-      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.25s ease;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
     }
     body.liquid-glass-on .ios-primary-btn {
-      background: linear-gradient(180deg, rgba(var(--ios-blue-rgb), calc(0.92 - var(--glass-intensity) * 0.28)), rgba(var(--ios-blue-rgb), calc(1.0 - var(--glass-intensity) * 0.18)));
+      background: linear-gradient(
+        180deg,
+        rgba(var(--ios-blue-rgb), calc(0.92 - var(--glass-intensity) * 0.28)) 0%,
+        rgba(var(--ios-blue-rgb), calc(1.0 - var(--glass-intensity) * 0.18)) 100%
+      );
+      backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(130% + var(--glass-intensity) * 70%));
+      -webkit-backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(130% + var(--glass-intensity) * 70%));
       border: 1px solid rgba(255, 255, 255, calc(0.18 + var(--glass-intensity) * 0.38));
-      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, calc(0.25 + var(--glass-intensity) * 0.50)), 0 8px 24px rgba(var(--ios-blue-rgb), calc(0.22 + var(--glass-intensity) * 0.28));
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, calc(0.25 + var(--glass-intensity) * 0.50)),
+        inset 0 -1.5px 2px rgba(0, 0, 0, calc(0.12 + var(--glass-intensity) * 0.20)),
+        0 8px 24px rgba(var(--ios-blue-rgb), calc(0.22 + var(--glass-intensity) * 0.28));
     }
 
     /* Зона загрузки и сетка листов */
@@ -278,9 +333,22 @@
     .preview-grid { display: grid; grid-template-columns: 1fr; gap: 0.85rem; padding-bottom: 0.5rem; }
     @media (min-width: 640px) { .preview-grid { grid-template-columns: 1fr 1fr; } }
 
-    .page-card { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    /* Карточка страницы + Drag & Drop сортировка */
+    .page-card {
+      padding: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem;
+      cursor: grab; touch-action: pan-y; user-select: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+      border: 1.5px solid transparent;
+    }
+    .page-card:active { cursor: grabbing; }
+    .page-card.is-dragging {
+      opacity: 0.45; transform: scale(0.97);
+      border-color: var(--ios-blue); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+    }
     .page-card-head { display: flex; align-items: center; justify-content: space-between; }
+    .page-badge-wrap { display: inline-flex; align-items: center; gap: 0.35rem; }
     .page-badge { font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 0.5rem; background: var(--ios-blue-soft); color: var(--ios-blue); }
+    .drag-dots { color: var(--ios-text-secondary); font-size: 0.85rem; letter-spacing: -1px; opacity: 0.7; }
     .page-tools { display: flex; gap: 0.35rem; }
     .tool-btn {
       width: 2rem; height: 2rem; border-radius: 0.75rem; background: var(--ios-input);
@@ -290,6 +358,7 @@
     .page-img-box {
       height: 13rem; border-radius: 0.9rem; background: var(--ios-input);
       overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 0.5rem;
+      pointer-events: none;
     }
     .page-img-box img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 0.35rem; transition: transform 0.2s ease; }
 
@@ -525,6 +594,12 @@
           <div id="manualFieldsBlock" class="hidden">
             <label class="field-label" for="manualFilenameInput">Название файла (без расширения)</label>
             <input id="manualFilenameInput" type="text" placeholder="Например: Конспект_лекции_1" class="ios-input" />
+
+            <!-- История введённых названий -->
+            <div id="nameHistoryWrap" class="name-history-wrap hidden">
+              <div class="field-label" style="margin-bottom:0.15rem;">История названий (нажми, чтобы выбрать)</div>
+              <div id="nameHistoryList" class="name-chips"></div>
+            </div>
           </div>
         </div>
 
@@ -548,7 +623,7 @@
       <!-- Правая колонка -->
       <main class="right-col">
         <div id="dropZone" class="ios-card drop-zone">
-          <input id="galleryInput" type="file" accept="image/*" multiple class="hidden" />
+          <input id="galleryInput" type="file" accept="image/*,application/pdf,.pdf" multiple class="hidden" />
           <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
 
           <div class="action-grid">
@@ -564,11 +639,11 @@
               <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span>Галерея</span>
+              <span>Фото / PDF</span>
             </button>
           </div>
 
-          <p class="drop-hint">Перетащите файлы в окно или вставьте через Ctrl+V</p>
+          <p class="drop-hint">Перетащите фото или PDF в окно, либо вставьте через Ctrl+V</p>
         </div>
 
         <div id="emptyState" class="ios-card empty-state">
@@ -577,9 +652,9 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
             </svg>
           </div>
-          <div style="font-size:1rem;font-weight:600;">Здесь появятся страницы тетради</div>
+          <div style="font-size:1rem;font-weight:600;">Здесь появятся страницы тетради или PDF</div>
           <p class="app-subtitle" style="max-width:22rem;margin-top:0.35rem;">
-            Нажмите «Галерея» выше, перетащите фотографии прямо в браузер или вставьте скриншот сочетанием Ctrl+V
+            Выберите фото или готовый PDF выше — страницы можно перетаскивать мышкой или пальцем, чтобы менять порядок
           </p>
         </div>
 
@@ -606,12 +681,12 @@
       }
     }
 
-    // Ленивая загрузка библиотек только при нажатии "Создать" (ускоряет старт страницы в 4 раза)
+    // Ленивая загрузка внешних библиотек
     function loadScript(urls) {
       return new Promise((resolve, reject) => {
         let i = 0;
         const tryNext = () => {
-          if (i >= urls.length) return reject(new Error('Не удалось загрузить библиотеку. Проверьте интернет.'));
+          if (i >= urls.length) return reject(new Error('Не удалось загрузить модуль. Проверьте интернет.'));
           const s = document.createElement('script');
           s.src = urls[i++];
           s.onload = resolve;
@@ -637,6 +712,16 @@
           'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
           'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
         ]);
+      }
+    }
+
+    async function ensurePdfReaderLib() {
+      if (!window.pdfjsLib) {
+        await loadScript([
+          'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+          'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
+        ]);
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
       }
     }
 
@@ -725,9 +810,10 @@
     liquidGlassToggle.addEventListener('change', () => { syncLiquidGlass(); haptic('light'); });
     liquidIntensitySlider.addEventListener('input', syncLiquidGlass);
 
-    // Поля документа и формат
+    // Поля документа, формат и история ручных названий
     const segmentedControl = $('segmentedControl'), tabAutoBtn = $('tabAutoBtn'), tabManualBtn = $('tabManualBtn');
     const autoFieldsBlock = $('autoFieldsBlock'), manualFieldsBlock = $('manualFieldsBlock'), manualFilenameInput = $('manualFilenameInput');
+    const nameHistoryWrap = $('nameHistoryWrap'), nameHistoryList = $('nameHistoryList');
     const headerToggleRow = $('headerToggleRow'), formatSegmented = $('formatSegmented');
     const formatDocxBtn = $('formatDocxBtn'), formatPdfBtn = $('formatPdfBtn'), formatHint = $('formatHint');
     const lastNameEl = $('lastName'), classNameEl = $('className'), dateInputEl = $('dateInput');
@@ -740,6 +826,53 @@
     let images = [];
     let activeTab = localStorage.getItem('dz_activeTab') || 'auto';
     let selectedFormat = localStorage.getItem('dz_format') === 'pdf' ? 'pdf' : 'docx';
+    let savedManualNames = [];
+
+    try {
+      savedManualNames = JSON.parse(localStorage.getItem('dz_manualNameHistory') || '[]');
+      if (!Array.isArray(savedManualNames)) savedManualNames = [];
+    } catch (e) { savedManualNames = []; }
+
+    function saveManualNameToHistory(rawName) {
+      const clean = rawName.trim().replace(/\.(docx|pdf)$/i, '');
+      if (!clean || clean === 'Документ') return;
+      savedManualNames = [clean, ...savedManualNames.filter(n => n !== clean)].slice(0, 15);
+      localStorage.setItem('dz_manualNameHistory', JSON.stringify(savedManualNames));
+      renderManualNameHistory();
+    }
+
+    function removeManualNameFromHistory(name) {
+      savedManualNames = savedManualNames.filter(n => n !== name);
+      localStorage.setItem('dz_manualNameHistory', JSON.stringify(savedManualNames));
+      haptic('light');
+      renderManualNameHistory();
+    }
+
+    function renderManualNameHistory() {
+      nameHistoryList.innerHTML = '';
+      nameHistoryWrap.classList.toggle('hidden', savedManualNames.length === 0);
+      savedManualNames.forEach(name => {
+        const chip = document.createElement('div');
+        chip.className = 'name-chip';
+        chip.innerHTML = `
+          <button type="button" class="truncate" style="max-width:13rem;text-align:left;">${name}</button>
+          <button type="button" class="name-chip-del" aria-label="Удалить">✕</button>
+        `;
+        chip.firstElementChild.addEventListener('click', () => {
+          manualFilenameInput.value = name;
+          updateMeta();
+          manualFilenameInput.focus();
+          haptic('light');
+        });
+        chip.lastElementChild.addEventListener('click', (e) => {
+          e.stopPropagation();
+          removeManualNameFromHistory(name);
+        });
+        nameHistoryList.appendChild(chip);
+      });
+    }
+
+    renderManualNameHistory();
 
     scanModeEl.checked = localStorage.getItem('dz_scanMode') === 'true';
     addHeaderEl.checked = localStorage.getItem('dz_addHeader') === 'true';
@@ -845,7 +978,9 @@
     switchTab(activeTab);
     switchFormat(selectedFormat);
 
-    // Работа с фото
+    // ==========================================
+    // ЗАГРУЗКА ФОТО И PDF-СТРАНИЦ ПО ПОРЯДКУ
+    // ==========================================
     $('cameraBtn').addEventListener('click', () => cameraInput.click());
     $('galleryBtn').addEventListener('click', () => galleryInput.click());
     cameraInput.addEventListener('change', (e) => { handleFiles(e.target.files); cameraInput.value = ''; });
@@ -857,19 +992,73 @@
       return [];
     }
 
-    function handleFiles(fileList) {
-      let added = 0;
-      Array.from(fileList).forEach(file => {
-        if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(file.name)) return;
-        added++;
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve) => {
         const reader = new FileReader();
-        reader.onload = (e) => {
-          images.push({ id: Date.now() + Math.random(), dataUrl: e.target.result, rotation: 0 });
-          renderPreviews();
-        };
+        reader.onload = (e) => resolve(e.target.result);
         reader.readAsDataURL(file);
       });
-      if (added > 0) haptic('medium');
+    }
+
+    async function extractPdfPages(file) {
+      await ensurePdfReaderLib();
+      const buffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+      const pages = [];
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 2.0 });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        pages.push({
+          id: Date.now() + Math.random(),
+          dataUrl: canvas.toDataURL('image/jpeg', 0.9),
+          rotation: 0
+        });
+      }
+      return pages;
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList);
+      if (!files.length) return;
+
+      let addedAny = false;
+      const hasPdf = files.some(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name));
+      if (hasPdf) pageCounterEl.textContent = 'Читаем страницы PDF...';
+
+      for (const file of files) {
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+        const isImg = file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(file.name);
+
+        if (isPdf) {
+          try {
+            const pdfPages = await extractPdfPages(file);
+            if (pdfPages.length) {
+              images.push(...pdfPages);
+              addedAny = true;
+              renderPreviews();
+            }
+          } catch (err) {
+            alert('Не удалось прочитать PDF: ' + err.message);
+            syncMainActionButton();
+          }
+        } else if (isImg) {
+          const dataUrl = await readFileAsDataUrl(file);
+          images.push({ id: Date.now() + Math.random(), dataUrl, rotation: 0 });
+          addedAny = true;
+          renderPreviews();
+        }
+      }
+
+      if (addedAny) haptic('medium');
     }
 
     let dragCounter = 0;
@@ -920,17 +1109,60 @@
       }
     }
 
-    function renderPreviews() {
+    // ==========================================
+    // СОРТИРОВКА КАРТОЧЕК ПЕРЕТАСКИВАНИЕМ (Drag & Drop)
+    // ==========================================
+    let dragFromIdx = null;
+
+    function enableCardSorting(card, idx) {
+      card.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        dragFromIdx = idx;
+        card.classList.add('is-dragging');
+        card.setPointerCapture(e.pointerId);
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (dragFromIdx === null) return;
+        const targetEl = document.elementFromPoint(e.clientX, e.clientY);
+        const overCard = targetEl?.closest('.page-card');
+        if (!overCard) return;
+
+        const toIdx = Number(overCard.dataset.idx);
+        if (!Number.isNaN(toIdx) && toIdx !== dragFromIdx) {
+          const [moved] = images.splice(dragFromIdx, 1);
+          images.splice(toIdx, 0, moved);
+          dragFromIdx = toIdx;
+          haptic('light');
+          renderPreviews(dragFromIdx);
+        }
+      });
+
+      const endDrag = () => {
+        if (dragFromIdx === null) return;
+        dragFromIdx = null;
+        renderPreviews();
+      };
+
+      card.addEventListener('pointerup', endDrag);
+      card.addEventListener('pointercancel', endDrag);
+    }
+
+    function renderPreviews(activeDragIdx = null) {
       previewGrid.innerHTML = '';
       syncMainActionButton();
       const filter = scanModeEl.checked ? 'grayscale(100%) contrast(155%) brightness(108%)' : 'none';
 
       images.forEach((img, idx) => {
         const card = document.createElement('div');
-        card.className = 'ios-card page-card';
+        card.className = 'ios-card page-card' + (idx === activeDragIdx ? ' is-dragging' : '');
+        card.dataset.idx = idx;
         card.innerHTML = `
           <div class="page-card-head">
-            <span class="page-badge">Лист ${idx + 1}</span>
+            <div class="page-badge-wrap">
+              <span class="drag-dots" title="Потяните, чтобы поменять порядок">⋮⋮</span>
+              <span class="page-badge">Лист ${idx + 1}</span>
+            </div>
             <div class="page-tools">
               <button onclick="moveImage(${idx}, -1)" aria-label="Вверх" class="tool-btn ${idx === 0 ? 'opacity-40 pointer-events-none' : ''}">↑</button>
               <button onclick="moveImage(${idx}, 1)" aria-label="Вниз" class="tool-btn ${idx === images.length - 1 ? 'opacity-40 pointer-events-none' : ''}">↓</button>
@@ -942,11 +1174,14 @@
             <img src="${img.dataUrl}" style="transform:rotate(${img.rotation}deg);filter:${filter};" />
           </div>
         `;
+        enableCardSorting(card, idx);
         previewGrid.appendChild(card);
       });
     }
 
-    // История (IndexedDB)
+    // ==========================================
+    // ИСТОРИЯ ДОКУМЕНТОВ (IndexedDB)
+    // ==========================================
     const DB_NAME = 'dz_history_db', STORE_NAME = 'documents';
     const historyListEl = $('historyList'), historyCountLabel = $('historyCountLabel');
     const historyBadge = $('historyBadge'), clearHistoryBtn = $('clearHistoryBtn');
@@ -1093,7 +1328,9 @@
 
     updateHistoryBadge();
 
-    // Обработка фото и сборка документа
+    // ==========================================
+    // ОБРАБОТКА ФОТО И СБОРКА ДОКУМЕНТА
+    // ==========================================
     function processImage(item, applyScan) {
       return new Promise((resolve) => {
         const img = new Image();
@@ -1148,6 +1385,10 @@
         const subj = getSubjectFullTitle();
         const addHdr = activeTab === 'auto' && addHeaderEl.checked;
         const filename = buildFilename();
+
+        if (activeTab === 'manual') {
+          saveManualNameToHistory(manualFilenameInput.value);
+        }
 
         const [pages] = await Promise.all([
           Promise.all(images.map(img => processImage(img, scanModeEl.checked))),
