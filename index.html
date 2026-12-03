@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" id="metaThemeColor" />
+  <meta name="theme-color" content="#121316" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ДЗ в Word" />
@@ -20,10 +20,10 @@
         var theme = (saved === 'light' || saved === 'dark') ? saved : (tgTheme || (sysLight ? 'light' : 'dark'));
         var isDark = theme === 'dark';
         document.documentElement.classList.toggle('dark', isDark);
-        document.documentElement.style.backgroundColor = isDark ? '#000000' : '#F2F2F7';
+        document.documentElement.style.backgroundColor = isDark ? '#121316' : '#F2F2F7';
       } catch (e) {
         document.documentElement.classList.add('dark');
-        document.documentElement.style.backgroundColor = '#000000';
+        document.documentElement.style.backgroundColor = '#121316';
       }
     })();
   </script>
@@ -33,6 +33,7 @@
     :root {
       --ios-bg: #F2F2F7;
       --ios-card: #FFFFFF;
+      --ios-card-border: rgba(0, 0, 0, 0.04);
       --ios-input: #F2F2F7;
       --ios-text: #000000;
       --ios-text-secondary: #8E8E93;
@@ -50,27 +51,31 @@
       --ios-green: #34C759;
       --ios-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
       --glass-intensity: 0.65;
+      --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     }
 
+    /* Тёмная тема: Мягкий графит (macOS / Apple Graphite) */
     html.dark {
-      --ios-bg: #000000;
-      --ios-card: #1C1C1E;
-      --ios-input: #2C2C2E;
-      --ios-text: #FFFFFF;
-      --ios-text-secondary: #8E8E93;
-      --ios-separator: rgba(84, 84, 88, 0.36);
+      --ios-bg: #121316;
+      --ios-card: #1C1E23;
+      --ios-card-border: rgba(255, 255, 255, 0.08);
+      --ios-input: #15161A;
+      --ios-text: #F5F5F7;
+      --ios-text-secondary: #98989F;
+      --ios-separator: rgba(255, 255, 255, 0.10);
       --ios-blue: #0A84FF;
       --ios-blue-rgb: 10, 132, 255;
       --ios-blue-soft: rgba(10, 132, 255, 0.18);
       --ios-red: #FF453A;
       --ios-red-soft: rgba(255, 69, 58, 0.18);
-      --ios-glass: rgba(28, 28, 30, 0.85);
-      --ios-drawer-bg: rgba(28, 28, 30, 0.94);
-      --ios-segment-bg: rgba(118, 118, 128, 0.24);
-      --ios-segment-thumb: #3A3A3C;
-      --ios-switch-off: #39393D;
+      --ios-glass: rgba(28, 30, 35, 0.85);
+      --ios-drawer-bg: rgba(28, 30, 35, 0.94);
+      --ios-segment-bg: rgba(255, 255, 255, 0.08);
+      --ios-segment-thumb: #2C2F36;
+      --ios-switch-off: #2E3138;
       --ios-green: #30D158;
-      --ios-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+      --ios-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+      --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2398989F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -119,8 +124,13 @@
       .right-col::-webkit-scrollbar-thumb { background: var(--ios-separator); border-radius: 999px; }
     }
 
-    /* Карточки и кнопки */
-    .ios-card { background-color: var(--ios-card); border-radius: 1.25rem; box-shadow: var(--ios-shadow); }
+    /* Карточки с тонкой границей для графитовой темы */
+    .ios-card {
+      background-color: var(--ios-card);
+      border: 1px solid var(--ios-card-border);
+      border-radius: 1.25rem;
+      box-shadow: var(--ios-shadow);
+    }
     .card-pad { padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
 
     button { font-family: inherit; border: none; background: none; color: inherit; cursor: pointer; }
@@ -158,17 +168,29 @@
       background: var(--ios-blue-soft); color: var(--ios-blue);
     }
 
-    /* Поля ввода и история названий */
+    /* Поля ввода и кастомная стрелочка у select */
     .field-label {
       display: block; font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
       letter-spacing: 0.04em; color: var(--ios-text-secondary); margin-bottom: 0.25rem; padding: 0 0.15rem;
     }
     .ios-input {
       width: 100%; background-color: var(--ios-input); color: var(--ios-text);
-      border: 1px solid transparent; border-radius: 0.75rem; padding: 0.55rem 0.85rem;
+      border: 1px solid var(--ios-separator); border-radius: 0.75rem; padding: 0.55rem 0.85rem;
       font-family: inherit; font-size: 1rem !important;
     }
     .ios-input:focus { outline: none; border-color: var(--ios-blue); }
+
+    select.ios-input {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 2.35rem;
+      background-image: var(--select-arrow);
+      background-repeat: no-repeat;
+      background-position: right 0.9rem center;
+      background-size: 0.85rem;
+      cursor: pointer;
+    }
+
     .text-center { text-align: center; }
 
     .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 0.6rem; }
@@ -201,7 +223,7 @@
     .ios-segmented-thumb {
       position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
       background-color: var(--ios-segment-thumb); border-radius: 0.6rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.10);
       transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.25s ease, box-shadow 0.25s ease;
       pointer-events: none;
     }
@@ -235,12 +257,12 @@
     html.dark body.liquid-glass-on .ios-segmented-thumb {
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, calc(0.24 - var(--glass-intensity) * 0.08)) 0%,
-        rgba(255, 255, 255, calc(0.10 - var(--glass-intensity) * 0.04)) 100%
+        rgba(255, 255, 255, calc(0.22 - var(--glass-intensity) * 0.06)) 0%,
+        rgba(255, 255, 255, calc(0.09 - var(--glass-intensity) * 0.03)) 100%
       );
       box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, calc(0.25 + var(--glass-intensity) * 0.50)),
-        inset 0 -1px 1px rgba(0, 0, 0, calc(0.20 + var(--glass-intensity) * 0.30)),
+        inset 0 1px 1px rgba(255, 255, 255, calc(0.24 + var(--glass-intensity) * 0.48)),
+        inset 0 -1px 1px rgba(0, 0, 0, calc(0.22 + var(--glass-intensity) * 0.30)),
         0 4px 14px rgba(0, 0, 0, calc(0.25 + var(--glass-intensity) * 0.25));
     }
 
@@ -317,8 +339,9 @@
     .drop-zone { border: 2px dashed var(--ios-separator); padding: 1rem; transition: border-color 0.2s, background-color 0.2s; }
     .drop-active { border-color: var(--ios-blue) !important; background-color: var(--ios-blue-soft) !important; }
     .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+    .action-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.45rem; }
     .media-btn {
-      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      display: flex; align-items: center; justify-content: center; gap: 0.45rem;
       padding: 0.7rem; border-radius: 0.9rem; font-size: 0.94rem; font-weight: 600;
     }
     .drop-hint { display: none; text-align: center; font-size: 0.75rem; color: var(--ios-text-secondary); margin-top: 0.55rem; }
@@ -330,20 +353,31 @@
     }
     @media (min-width: 1024px) { .empty-state { display: flex; } }
 
+    .list-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      padding: 0.55rem 0.85rem;
+    }
+    .clear-list-btn {
+      font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.7rem; border-radius: 0.6rem;
+      background: var(--ios-red-soft); color: var(--ios-red); transition: background-color 0.2s, color 0.2s;
+    }
+    .clear-list-btn.is-confirm {
+      background: var(--ios-red); color: #FFFFFF;
+    }
+
     .preview-grid { display: grid; grid-template-columns: 1fr; gap: 0.85rem; padding-bottom: 0.5rem; }
     @media (min-width: 640px) { .preview-grid { grid-template-columns: 1fr 1fr; } }
 
-    /* Карточка страницы + Drag & Drop сортировка */
+    /* Карточка страницы + Drag & Drop + Клик для полноэкранного просмотра */
     .page-card {
       padding: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem;
       cursor: grab; touch-action: pan-y; user-select: none;
       transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
-      border: 1.5px solid transparent;
     }
     .page-card:active { cursor: grabbing; }
     .page-card.is-dragging {
       opacity: 0.45; transform: scale(0.97);
-      border-color: var(--ios-blue); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+      border-color: var(--ios-blue); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
     }
     .page-card-head { display: flex; align-items: center; justify-content: space-between; }
     .page-badge-wrap { display: inline-flex; align-items: center; gap: 0.35rem; }
@@ -355,24 +389,31 @@
       display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 600;
     }
     .tool-btn-del { background: var(--ios-red-soft); color: var(--ios-red); font-size: 0.75rem; }
-    .page-img-box {
-      height: 13rem; border-radius: 0.9rem; background: var(--ios-input);
-      overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 0.5rem;
-      pointer-events: none;
-    }
-    .page-img-box img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 0.35rem; transition: transform 0.2s ease; }
 
-    /* Боковые панели и модальное окно */
+    .page-img-box {
+      position: relative; height: 13rem; border-radius: 0.9rem; background: var(--ios-input);
+      overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 0.5rem;
+      cursor: zoom-in;
+    }
+    .page-img-box img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 0.35rem; transition: transform 0.2s ease; pointer-events: none; }
+    .zoom-hint-badge {
+      position: absolute; bottom: 0.45rem; right: 0.45rem;
+      width: 1.65rem; height: 1.65rem; border-radius: 0.5rem;
+      background: rgba(0, 0, 0, 0.52); color: #FFFFFF; backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; pointer-events: none;
+    }
+
+    /* Боковые панели и модальные окна */
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(3px);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(3px);
       opacity: 0; pointer-events: none; transition: opacity 0.28s ease; z-index: 60;
     }
     .drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
 
     .side-drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: min(23.5rem, 90vw);
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(24.5rem, 92vw);
       background: var(--ios-drawer-bg); backdrop-filter: saturate(190%) blur(24px); -webkit-backdrop-filter: saturate(190%) blur(24px);
-      border-left: 1px solid var(--ios-separator); box-shadow: -12px 0 36px rgba(0, 0, 0, 0.22);
+      border-left: 1px solid var(--ios-separator); box-shadow: -12px 0 36px rgba(0, 0, 0, 0.26);
       transform: translateX(104%); transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 70; padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1.25rem + env(safe-area-inset-bottom));
       display: flex; flex-direction: column;
@@ -399,15 +440,53 @@
 
     .preview-modal {
       position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 1rem;
-      background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(8px);
       opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
     }
     .preview-modal.is-open { opacity: 1; pointer-events: auto; }
-    .modal-box { width: 100%; max-width: 42rem; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--ios-separator); }
+    .modal-box { width: 100%; max-width: 42rem; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Полноэкранный просмотр отдельного листа */
+    .lightbox-modal {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(12, 13, 16, 0.94); backdrop-filter: blur(12px);
+      display: flex; flex-direction: column;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .lightbox-modal.is-open { opacity: 1; pointer-events: auto; }
+    .lightbox-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: calc(0.85rem + env(safe-area-inset-top)) 1rem 0.85rem;
+      color: #F5F5F7;
+    }
+    .lightbox-stage {
+      flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+      padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom)); overflow: auto;
+    }
+    .lightbox-stage img {
+      max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0.65rem;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5); transition: transform 0.2s ease;
+    }
   </style>
 </head>
 <body>
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
+
+  <!-- Полноэкранный просмотр листа по клику -->
+  <div id="pageLightbox" class="lightbox-modal" role="dialog" aria-modal="true">
+    <div class="lightbox-bar">
+      <div style="font-size:0.95rem;font-weight:700;" id="lightboxTitle">Лист 1</div>
+      <div class="header-actions">
+        <button id="lightboxRotateBtn" type="button" class="pill-btn" style="background:rgba(255,255,255,0.12);color:#FFFFFF;">
+          ↻ Повернуть
+        </button>
+        <button id="closeLightboxBtn" type="button" class="circle-close" style="background:rgba(255,255,255,0.14);color:#FFFFFF;" aria-label="Закрыть">✕</button>
+      </div>
+    </div>
+    <div id="lightboxStage" class="lightbox-stage">
+      <img id="lightboxImg" src="" alt="Просмотр листа" />
+    </div>
+  </div>
 
   <!-- История -->
   <aside id="historyDrawer" class="side-drawer" aria-label="История">
@@ -492,9 +571,12 @@
         <button id="closeModalBtn" type="button" class="circle-close" aria-label="Закрыть">✕</button>
       </div>
       <div id="modalPagesContainer" class="drawer-body" style="padding:1rem;margin-top:0;"></div>
-      <div style="padding:1rem;border-top:1px solid var(--ios-separator);">
-        <button id="modalDownloadBtn" type="button" class="ios-primary-btn" style="padding:0.7rem 1.25rem;font-size:0.9rem;">
-          Скачать файл заново
+      <div class="action-grid" style="padding:1rem;border-top:1px solid var(--ios-separator);">
+        <button id="modalRestoreBtn" type="button" class="media-btn" style="background:var(--ios-input);font-size:0.85rem;">
+          В редактор
+        </button>
+        <button id="modalDownloadBtn" type="button" class="ios-primary-btn" style="padding:0.7rem 1rem;font-size:0.85rem;">
+          Скачать заново
         </button>
       </div>
     </div>
@@ -595,7 +677,6 @@
             <label class="field-label" for="manualFilenameInput">Название файла (без расширения)</label>
             <input id="manualFilenameInput" type="text" placeholder="Например: Конспект_лекции_1" class="ios-input" />
 
-            <!-- История введённых названий -->
             <div id="nameHistoryWrap" class="name-history-wrap hidden">
               <div class="field-label" style="margin-bottom:0.15rem;">История названий (нажми, чтобы выбрать)</div>
               <div id="nameHistoryList" class="name-chips"></div>
@@ -646,6 +727,12 @@
           <p class="drop-hint">Перетащите фото или PDF в окно, либо вставьте через Ctrl+V</p>
         </div>
 
+        <!-- Панель быстрой очистки листов (появляется, когда есть фото) -->
+        <div id="listToolbar" class="ios-card list-toolbar hidden">
+          <span id="toolbarCountText" style="font-size:0.78rem;font-weight:600;color:var(--ios-text-secondary);">Добавлено: 0 листов</span>
+          <button id="clearAllPagesBtn" type="button" class="clear-list-btn">Очистить всё</button>
+        </div>
+
         <div id="emptyState" class="ios-card empty-state">
           <div class="file-icon-box" style="width:3rem;height:3rem;border-radius:1rem;margin-bottom:0.75rem;">
             <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -654,7 +741,7 @@
           </div>
           <div style="font-size:1rem;font-weight:600;">Здесь появятся страницы тетради или PDF</div>
           <p class="app-subtitle" style="max-width:22rem;margin-top:0.35rem;">
-            Выберите фото или готовый PDF выше — страницы можно перетаскивать мышкой или пальцем, чтобы менять порядок
+            Нажмите на любой лист, чтобы открыть его во весь экран, или перетащите карточки для изменения порядка
           </p>
         </div>
 
@@ -725,11 +812,13 @@
       }
     }
 
-    // Боковые панели и модальное окно
+    // Боковые панели и модальные окна
     const openSettingsBtn = $('openSettingsBtn'), settingsDrawer = $('settingsDrawer');
     const openHistoryBtn = $('openHistoryBtn'), historyDrawer = $('historyDrawer');
     const drawerBackdrop = $('drawerBackdrop'), historyPreviewModal = $('historyPreviewModal');
+    const pageLightbox = $('pageLightbox'), lightboxImg = $('lightboxImg'), lightboxTitle = $('lightboxTitle');
     let currentModalRecord = null;
+    let lightboxIndex = null;
 
     function closeAllDrawers() {
       openSettingsBtn.classList.remove('is-open');
@@ -758,21 +847,56 @@
     $('closeModalBtn').addEventListener('click', closePreviewModal);
     historyPreviewModal.addEventListener('click', (e) => { if (e.target === historyPreviewModal) closePreviewModal(); });
 
+    // Полноэкранный просмотр листа (Lightbox)
+    function openLightbox(idx) {
+      if (!images[idx]) return;
+      lightboxIndex = idx;
+      updateLightboxView();
+      pageLightbox.classList.add('is-open');
+      haptic('light');
+    }
+
+    function updateLightboxView() {
+      if (lightboxIndex === null || !images[lightboxIndex]) return;
+      const item = images[lightboxIndex];
+      lightboxTitle.textContent = `Лист ${lightboxIndex + 1} из ${images.length}`;
+      lightboxImg.src = item.dataUrl;
+      lightboxImg.style.transform = `rotate(${item.rotation}deg)`;
+      lightboxImg.style.filter = scanModeEl.checked ? 'grayscale(100%) contrast(155%) brightness(108%)' : 'none';
+    }
+
+    function closeLightbox() {
+      pageLightbox.classList.remove('is-open');
+      lightboxIndex = null;
+    }
+
+    $('closeLightboxBtn').addEventListener('click', closeLightbox);
+    $('lightboxStage').addEventListener('click', (e) => { if (e.target === $('lightboxStage')) closeLightbox(); });
+    $('lightboxRotateBtn').addEventListener('click', () => {
+      if (lightboxIndex !== null && images[lightboxIndex]) {
+        images[lightboxIndex].rotation = (images[lightboxIndex].rotation + 90) % 360;
+        haptic('light');
+        updateLightboxView();
+        renderPreviews();
+      }
+    });
+
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (historyPreviewModal.classList.contains('is-open')) closePreviewModal();
+        if (pageLightbox.classList.contains('is-open')) closeLightbox();
+        else if (historyPreviewModal.classList.contains('is-open')) closePreviewModal();
         else if (settingsDrawer.classList.contains('is-open') || historyDrawer.classList.contains('is-open')) closeAllDrawers();
       }
     });
 
-    // Тема и Liquid Glass
+    // Тема «Мягкий графит» и Liquid Glass
     const themeSegmented = $('themeSegmented'), themeLightBtn = $('themeLightBtn'), themeDarkBtn = $('themeDarkBtn');
     let currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 
     function applyTheme(theme) {
       currentTheme = theme;
       const isDark = theme === 'dark';
-      const bgHex = isDark ? '#000000' : '#F2F2F7';
+      const bgHex = isDark ? '#121316' : '#F2F2F7';
       document.documentElement.classList.toggle('dark', isDark);
       document.documentElement.style.backgroundColor = bgHex;
       $('metaThemeColor').setAttribute('content', bgHex);
@@ -821,12 +945,14 @@
     const scanModeEl = $('scanMode'), addHeaderEl = $('addHeader'), filenamePreviewEl = $('filenamePreview');
     const copyNameBtn = $('copyNameBtn'), pageCounterEl = $('pageCounter'), dropZone = $('dropZone');
     const galleryInput = $('galleryInput'), cameraInput = $('cameraInput'), emptyState = $('emptyState');
+    const listToolbar = $('listToolbar'), toolbarCountText = $('toolbarCountText'), clearAllPagesBtn = $('clearAllPagesBtn');
     const previewGrid = $('previewGrid'), generateBtn = $('generateBtn');
 
     let images = [];
     let activeTab = localStorage.getItem('dz_activeTab') || 'auto';
     let selectedFormat = localStorage.getItem('dz_format') === 'pdf' ? 'pdf' : 'docx';
     let savedManualNames = [];
+    let clearConfirmTimer = null;
 
     try {
       savedManualNames = JSON.parse(localStorage.getItem('dz_manualNameHistory') || '[]');
@@ -979,6 +1105,30 @@
     switchFormat(selectedFormat);
 
     // ==========================================
+    // БЫСТРАЯ ОЧИСТКА ВСЕХ ЛИСТОВ
+    // ==========================================
+    function resetClearBtnState() {
+      clearTimeout(clearConfirmTimer);
+      clearConfirmTimer = null;
+      clearAllPagesBtn.classList.remove('is-confirm');
+      clearAllPagesBtn.textContent = 'Очистить всё';
+    }
+
+    clearAllPagesBtn.addEventListener('click', () => {
+      if (!clearConfirmTimer) {
+        clearAllPagesBtn.classList.add('is-confirm');
+        clearAllPagesBtn.textContent = 'Точно очистить?';
+        haptic('light');
+        clearConfirmTimer = setTimeout(resetClearBtnState, 2500);
+      } else {
+        resetClearBtnState();
+        images = [];
+        haptic('medium');
+        renderPreviews();
+      }
+    });
+
+    // ==========================================
     // ЗАГРУЗКА ФОТО И PDF-СТРАНИЦ ПО ПОРЯДКУ
     // ==========================================
     $('cameraBtn').addEventListener('click', () => cameraInput.click());
@@ -1098,8 +1248,13 @@
       generateBtn.disabled = !has;
       generateBtn.textContent = selectedFormat === 'pdf' ? 'Создать PDF (.pdf)' : 'Создать Word (.docx)';
       pageCounterEl.textContent = has ? `${pluralLists(images.length)} выбрано` : '0 листов выбрано';
+      toolbarCountText.textContent = `Добавлено: ${pluralLists(images.length)}`;
+
+      listToolbar.classList.toggle('hidden', !has);
       emptyState.classList.toggle('hidden', has);
       previewGrid.classList.toggle('hidden', !has);
+
+      if (!has) resetClearBtnState();
 
       if (isTgApp && tg.MainButton) {
         if (has) {
@@ -1110,20 +1265,33 @@
     }
 
     // ==========================================
-    // СОРТИРОВКА КАРТОЧЕК ПЕРЕТАСКИВАНИЕМ (Drag & Drop)
+    // СОРТИРОВКА КАРТОЧЕК ПЕРЕТАСКИВАНИЕМ + КЛИК НА ПОЛНЫЙ ЭКРАН
     // ==========================================
     let dragFromIdx = null;
+    let pointerStartPos = null;
+    let didMoveCard = false;
 
-    function enableCardSorting(card, idx) {
+    function enableCardInteractions(card, idx) {
+      const imgBox = card.querySelector('.page-img-box');
+
       card.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button')) return;
         dragFromIdx = idx;
-        card.classList.add('is-dragging');
+        didMoveCard = false;
+        pointerStartPos = { x: e.clientX, y: e.clientY };
         card.setPointerCapture(e.pointerId);
       });
 
       card.addEventListener('pointermove', (e) => {
-        if (dragFromIdx === null) return;
+        if (dragFromIdx === null || !pointerStartPos) return;
+        const dx = Math.abs(e.clientX - pointerStartPos.x);
+        const dy = Math.abs(e.clientY - pointerStartPos.y);
+        if (dx > 8 || dy > 8) {
+          didMoveCard = true;
+          card.classList.add('is-dragging');
+        }
+        if (!didMoveCard) return;
+
         const targetEl = document.elementFromPoint(e.clientX, e.clientY);
         const overCard = targetEl?.closest('.page-card');
         if (!overCard) return;
@@ -1138,14 +1306,26 @@
         }
       });
 
-      const endDrag = () => {
+      const endInteraction = (e) => {
         if (dragFromIdx === null) return;
+        const clickedOnImg = !didMoveCard && imgBox.contains(e.target);
+        const targetIdx = dragFromIdx;
         dragFromIdx = null;
-        renderPreviews();
+        pointerStartPos = null;
+
+        if (clickedOnImg) {
+          openLightbox(targetIdx);
+        } else if (didMoveCard) {
+          renderPreviews();
+        }
       };
 
-      card.addEventListener('pointerup', endDrag);
-      card.addEventListener('pointercancel', endDrag);
+      card.addEventListener('pointerup', endInteraction);
+      card.addEventListener('pointercancel', () => {
+        dragFromIdx = null;
+        pointerStartPos = null;
+        renderPreviews();
+      });
     }
 
     function renderPreviews(activeDragIdx = null) {
@@ -1170,17 +1350,22 @@
               <button onclick="removeImage(${idx})" aria-label="Удалить" class="tool-btn tool-btn-del">✕</button>
             </div>
           </div>
-          <div class="page-img-box">
+          <div class="page-img-box" title="Нажмите, чтобы открыть во весь экран">
             <img src="${img.dataUrl}" style="transform:rotate(${img.rotation}deg);filter:${filter};" />
+            <span class="zoom-hint-badge" aria-hidden="true">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+              </svg>
+            </span>
           </div>
         `;
-        enableCardSorting(card, idx);
+        enableCardInteractions(card, idx);
         previewGrid.appendChild(card);
       });
     }
 
     // ==========================================
-    // ИСТОРИЯ ДОКУМЕНТОВ (IndexedDB)
+    // ИСТОРИЯ ДОКУМЕНТОВ (IndexedDB) + «В РЕДАКТОР»
     // ==========================================
     const DB_NAME = 'dz_history_db', STORE_NAME = 'documents';
     const historyListEl = $('historyList'), historyCountLabel = $('historyCountLabel');
@@ -1240,6 +1425,19 @@
       haptic('medium'); renderHistoryList(); updateHistoryBadge();
     });
 
+    function restoreHistoryToEditor(rec) {
+      if (!rec?.pages?.length) return;
+      images = rec.pages.map((url) => ({
+        id: Date.now() + Math.random(),
+        dataUrl: url,
+        rotation: 0
+      }));
+      closePreviewModal();
+      closeAllDrawers();
+      renderPreviews();
+      haptic('success');
+    }
+
     function formatSize(b) {
       return !b ? '' : b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} КБ` : `${(b / 1048576).toFixed(1)} МБ`;
     }
@@ -1283,6 +1481,10 @@
       haptic('light');
     }
 
+    $('modalRestoreBtn').addEventListener('click', () => {
+      if (currentModalRecord) restoreHistoryToEditor(currentModalRecord);
+    });
+
     $('modalDownloadBtn').addEventListener('click', () => {
       if (currentModalRecord?.blob) { haptic('success'); triggerDownload(currentModalRecord.blob, currentModalRecord.filename); }
     });
@@ -1314,13 +1516,15 @@
             </div>
             <button type="button" data-del class="tool-btn tool-btn-del" aria-label="Удалить">✕</button>
           </div>
-          <div class="action-grid">
-            <button type="button" data-view class="media-btn" style="padding:0.5rem;font-size:0.75rem;background:var(--ios-input);">Открыть</button>
-            <button type="button" data-dl class="media-btn" style="padding:0.5rem;font-size:0.75rem;background:var(--ios-blue-soft);color:var(--ios-blue);">Скачать</button>
+          <div class="action-grid-3">
+            <button type="button" data-view class="media-btn" style="padding:0.48rem 0.3rem;font-size:0.72rem;background:var(--ios-input);">Открыть</button>
+            <button type="button" data-edit class="media-btn" style="padding:0.48rem 0.3rem;font-size:0.72rem;background:var(--ios-input);">В редактор</button>
+            <button type="button" data-dl class="media-btn" style="padding:0.48rem 0.3rem;font-size:0.72rem;background:var(--ios-blue-soft);color:var(--ios-blue);">Скачать</button>
           </div>
         `;
         card.querySelector('[data-del]').addEventListener('click', () => deleteHistoryItem(item.id));
         card.querySelector('[data-view]').addEventListener('click', () => openHistoryPreview(item));
+        card.querySelector('[data-edit]').addEventListener('click', () => restoreHistoryToEditor(item));
         card.querySelector('[data-dl]').addEventListener('click', () => { haptic('success'); triggerDownload(item.blob, item.filename); });
         historyListEl.appendChild(card);
       });
