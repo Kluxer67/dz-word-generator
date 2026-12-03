@@ -87,6 +87,11 @@
       box-sizing: border-box;
     }
 
+    /* Увеличение всего интерфейса на 10% */
+    html {
+      font-size: 110%;
+    }
+
     html, body {
       background-color: var(--ios-bg);
       color: var(--ios-text);
@@ -95,11 +100,17 @@
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
       position: relative;
       overflow-x: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 2.5rem;
+      }
     }
 
     body.theme-ready,
@@ -131,8 +142,8 @@
       position: absolute;
       top: -10%;
       right: -8%;
-      width: 380px;
-      height: 380px;
+      width: 24rem;
+      height: 24rem;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(10, 132, 255, 0.28) 0%, transparent 70%);
       filter: blur(45px);
@@ -142,8 +153,8 @@
       position: absolute;
       bottom: 5%;
       left: -10%;
-      width: 400px;
-      height: 400px;
+      width: 25rem;
+      height: 25rem;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(94, 92, 230, 0.24) 0%, transparent 70%);
       filter: blur(50px);
@@ -151,7 +162,7 @@
 
     .ios-card {
       background-color: var(--ios-card);
-      border-radius: 20px;
+      border-radius: 1.25rem;
       box-shadow: var(--ios-shadow);
     }
 
@@ -165,8 +176,8 @@
       background-color: var(--ios-input);
       color: var(--ios-text);
       border: 1px solid transparent;
-      border-radius: 12px;
-      font-size: 16px !important;
+      border-radius: 0.75rem;
+      font-size: 1rem !important;
     }
 
     .ios-input:focus {
@@ -214,7 +225,7 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: min(340px, 88vw);
+      width: min(22rem, 88vw);
       background-color: var(--ios-drawer-bg);
       backdrop-filter: saturate(190%) blur(24px);
       -webkit-backdrop-filter: saturate(190%) blur(24px);
@@ -223,8 +234,8 @@
       transform: translateX(104%);
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 70;
-      padding-top: calc(16px + env(safe-area-inset-top));
-      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      padding-top: calc(1rem + env(safe-area-inset-top));
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
     }
@@ -239,7 +250,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       background-color: var(--ios-segment-bg);
-      border-radius: 12px;
+      border-radius: 0.75rem;
       padding: 3px;
       transition: all 0.25s ease;
     }
@@ -251,7 +262,7 @@
       left: 3px;
       width: calc(50% - 3px);
       background-color: var(--ios-segment-thumb);
-      border-radius: 9.5px;
+      border-radius: 0.6rem;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
       transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.25s ease, box-shadow 0.25s ease;
       pointer-events: none;
@@ -298,8 +309,8 @@
     .ios-switch {
       position: relative;
       display: inline-block;
-      width: 51px;
-      height: 31px;
+      width: 3.1rem;
+      height: 1.9rem;
       flex-shrink: 0;
     }
 
@@ -315,16 +326,16 @@
       inset: 0;
       background-color: var(--ios-switch-off);
       transition: background-color 0.24s ease, box-shadow 0.24s ease;
-      border-radius: 31px;
+      border-radius: 999px;
     }
 
     .ios-slider:before {
       position: absolute;
       content: "";
-      height: 27px;
-      width: 27px;
-      left: 2px;
-      bottom: 2px;
+      height: 1.65rem;
+      width: 1.65rem;
+      left: 0.125rem;
+      bottom: 0.125rem;
       background-color: #FFFFFF;
       transition: transform 0.26s cubic-bezier(0.25, 1, 0.5, 1), background 0.25s ease, box-shadow 0.25s ease;
       border-radius: 50%;
@@ -336,7 +347,7 @@
     }
 
     .ios-switch input:checked + .ios-slider:before {
-      transform: translateX(20px);
+      transform: translateX(1.2rem);
     }
 
     /* Liquid Glass на тумблерах */
@@ -392,7 +403,7 @@
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 6px;
+      height: 0.38rem;
       border-radius: 999px;
       background: var(--ios-segment-bg);
       outline: none;
@@ -401,8 +412,8 @@
     input[type="range"].ios-range::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 22px;
-      height: 22px;
+      width: 1.35rem;
+      height: 1.35rem;
       border-radius: 50%;
       background: #FFFFFF;
       cursor: pointer;
@@ -433,7 +444,7 @@
   <!-- Боковая выезжающая панель настроек -->
   <aside id="settingsDrawer" class="settings-drawer px-4" aria-label="Настройки">
     <div class="flex items-center justify-between pb-3.5 border-b ios-separator">
-      <span class="text-[18px] font-bold tracking-tight">Настройки</span>
+      <span class="text-lg font-bold tracking-tight">Настройки</span>
       <button id="closeSettingsBtn" type="button" aria-label="Закрыть настройки"
         class="w-8 h-8 rounded-full flex items-center justify-center active:opacity-70 transition"
         style="background-color: var(--ios-input); color: var(--ios-text-secondary);">
@@ -444,14 +455,59 @@
     </div>
 
     <div class="mt-4 space-y-4 overflow-y-auto pr-0.5">
-      <!-- Документ: Скан тетради и Шапка -->
+      <!-- 1. Настройки темы -->
       <div class="ios-card p-3.5 space-y-2.5">
-        <div class="text-[11px] font-semibold uppercase tracking-wider ios-label px-0.5">Документ</div>
+        <div class="text-[0.68rem] font-semibold uppercase tracking-wider ios-label px-0.5">Тема оформления</div>
+        <div id="themeSegmented" class="ios-segmented" data-active="dark">
+          <div class="ios-segmented-thumb"></div>
+          <button id="themeLightBtn" type="button"
+            class="relative z-10 py-1.5 px-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"/>
+              <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+            <span>Светлая</span>
+          </button>
+          <button id="themeDarkBtn" type="button"
+            class="relative z-10 py-1.5 px-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+            <span>Тёмная</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Настройка жидкого стекла -->
+      <div class="ios-card p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[0.94rem] font-medium">Жидкое стекло</div>
+            <div class="text-xs ios-label">Блики на кнопках и тумблерах</div>
+          </div>
+          <label class="ios-switch">
+            <input id="liquidGlassToggle" type="checkbox" checked />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+
+        <div id="liquidIntensityRow" class="pt-2.5 border-t ios-separator space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="ios-label font-medium">Интенсивность</span>
+            <span id="liquidIntensityValue" class="font-semibold tabular-nums" style="color: var(--ios-blue);">65%</span>
+          </div>
+          <input id="liquidIntensitySlider" type="range" min="15" max="100" value="65" class="ios-range" />
+        </div>
+      </div>
+
+      <!-- 3. Дополнительные параметры (Скан тетради и Шапка) -->
+      <div class="ios-card p-3.5 space-y-2.5">
+        <div class="text-[0.68rem] font-semibold uppercase tracking-wider ios-label px-0.5">Дополнительные параметры</div>
         <div class="divide-y ios-separator">
           <div class="flex items-center justify-between pb-2.5">
             <div class="pr-2">
-              <div class="text-[15px] font-medium">Скан тетради</div>
-              <div class="text-[12px] ios-label">Ч/Б режим и повышение контраста</div>
+              <div class="text-[0.94rem] font-medium">Скан тетради</div>
+              <div class="text-xs ios-label">Ч/Б режим и повышение контраста</div>
             </div>
             <label class="ios-switch">
               <input id="scanMode" type="checkbox" />
@@ -461,8 +517,8 @@
 
           <div id="headerToggleRow" class="flex items-center justify-between pt-2.5 transition-opacity">
             <div class="pr-2">
-              <div class="text-[15px] font-medium">Шапка на 1-й странице</div>
-              <div class="text-[12px] ios-label">Предмет, фамилия, класс и дата</div>
+              <div class="text-[0.94rem] font-medium">Шапка на 1-й странице</div>
+              <div class="text-xs ios-label">Предмет, фамилия, класс и дата</div>
             </div>
             <label class="ios-switch">
               <input id="addHeader" type="checkbox" />
@@ -471,62 +527,17 @@
           </div>
         </div>
       </div>
-
-      <!-- Выбор темы -->
-      <div class="ios-card p-3.5 space-y-2.5">
-        <div class="text-[11px] font-semibold uppercase tracking-wider ios-label px-0.5">Тема оформления</div>
-        <div id="themeSegmented" class="ios-segmented" data-active="dark">
-          <div class="ios-segmented-thumb"></div>
-          <button id="themeLightBtn" type="button"
-            class="relative z-10 py-1.5 px-2.5 text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors">
-            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="5"/>
-              <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-            </svg>
-            <span>Светлая</span>
-          </button>
-          <button id="themeDarkBtn" type="button"
-            class="relative z-10 py-1.5 px-2.5 text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors">
-            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-            </svg>
-            <span>Тёмная</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Настройка жидкого стекла -->
-      <div class="ios-card p-3.5 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-[15px] font-medium">Жидкое стекло</div>
-            <div class="text-[12px] ios-label">Блики на кнопках и тумблерах</div>
-          </div>
-          <label class="ios-switch">
-            <input id="liquidGlassToggle" type="checkbox" checked />
-            <span class="ios-slider"></span>
-          </label>
-        </div>
-
-        <div id="liquidIntensityRow" class="pt-2.5 border-t ios-separator space-y-2">
-          <div class="flex items-center justify-between text-[12px]">
-            <span class="ios-label font-medium">Интенсивность</span>
-            <span id="liquidIntensityValue" class="font-semibold tabular-nums" style="color: var(--ios-blue);">65%</span>
-          </div>
-          <input id="liquidIntensitySlider" type="range" min="15" max="100" value="65" class="ios-range" />
-        </div>
-      </div>
     </div>
   </aside>
 
-  <!-- Основной Split-контейнер -->
-  <div class="relative z-10 max-w-[1360px] mx-auto">
+  <!-- Основной контейнер с двумя равными столбцами -->
+  <div class="relative z-10 max-w-[1440px] mx-auto">
 
     <!-- Общая верхняя шапка -->
     <header class="flex items-center justify-between gap-3 px-1 pb-4 lg:pb-5">
       <div>
-        <h1 class="text-[26px] lg:text-[30px] font-bold tracking-tight leading-tight">Сборка ДЗ</h1>
-        <p id="pageCounter" class="text-[13px] font-medium ios-label mt-0.5">0 листов выбрано</p>
+        <h1 class="text-2xl lg:text-[1.85rem] font-bold tracking-tight leading-tight">Сборка ДЗ</h1>
+        <p id="pageCounter" class="text-xs font-medium ios-label mt-0.5">0 листов выбрано</p>
       </div>
 
       <button id="openSettingsBtn" type="button" aria-label="Открыть настройки"
@@ -535,15 +546,15 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <circle cx="12" cy="12" r="3" />
         </svg>
-        <span class="hidden sm:inline text-[13px] font-semibold">Настройки</span>
+        <span class="hidden sm:inline text-xs font-semibold">Настройки</span>
       </button>
     </header>
 
-    <!-- Две колонки на десктопе (Split View) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+    <!-- Два абсолютно равных столбца (50% / 50%) на больших экранах -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-start">
 
-      <!-- Левая панель управления (закреплена при прокрутке на ПК) -->
-      <div class="lg:col-span-5 xl:col-span-4 space-y-4 lg:sticky lg:top-6">
+      <!-- ЛЕВЫЙ СТОЛБЕЦ: параметры документа + кнопка Создать Word -->
+      <div class="space-y-4 lg:sticky lg:top-6">
 
         <!-- Плашка предпросмотра имени файла -->
         <div class="ios-card px-3.5 py-2.5 flex items-center justify-between gap-2.5">
@@ -554,13 +565,13 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
-            <span id="filenamePreview" class="text-[13px] font-mono truncate" style="color: var(--ios-blue);">
+            <span id="filenamePreview" class="text-xs font-mono truncate" style="color: var(--ios-blue);">
               Фамилия_11Б_Дата_Алгебра.docx
             </span>
           </div>
 
           <button id="copyNameBtn" type="button"
-            class="shrink-0 text-[12px] font-semibold px-2.5 py-1.5 rounded-lg active:opacity-70 transition"
+            class="shrink-0 text-xs font-semibold px-2.5 py-1.5 rounded-lg active:opacity-70 transition"
             style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
             Копировать
           </button>
@@ -571,11 +582,11 @@
           <div id="segmentedControl" class="ios-segmented" data-active="auto">
             <div class="ios-segmented-thumb"></div>
             <button id="tabAutoBtn" type="button"
-              class="relative z-10 py-1.5 px-3 text-[13px] font-semibold transition-colors">
+              class="relative z-10 py-1.5 px-3 text-xs font-semibold transition-colors">
               По шаблону (ДЗ)
             </button>
             <button id="tabManualBtn" type="button"
-              class="relative z-10 py-1.5 px-3 text-[13px] font-semibold transition-colors">
+              class="relative z-10 py-1.5 px-3 text-xs font-semibold transition-colors">
               Своё название
             </button>
           </div>
@@ -584,20 +595,20 @@
           <div id="autoFieldsBlock" class="space-y-3">
             <div class="grid grid-cols-3 gap-2.5">
               <div class="col-span-2">
-                <label class="block text-[11px] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Фамилия</label>
+                <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Фамилия</label>
                 <input id="lastName" type="text" placeholder="Рейндам" autocomplete="family-name"
                   class="ios-input w-full px-3.5 py-2.5" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Класс</label>
+                <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Класс</label>
                 <input id="className" type="text" value="11Б"
                   class="ios-input w-full px-3.5 py-2.5 text-center" />
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Предмет</label>
+                <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Предмет</label>
                 <select id="subjectSelect" class="ios-input w-full px-3.5 py-2.5">
                   <option value="Алгебра">Алгебра</option>
                   <option value="Геометрия">Геометрия</option>
@@ -620,7 +631,7 @@
               </div>
 
               <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Дата</label>
+                <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Дата</label>
                 <input id="dateInput" type="date" class="ios-input w-full px-3.5 py-2.5" />
               </div>
             </div>
@@ -628,11 +639,25 @@
 
           <!-- Вкладка 2: Своё название -->
           <div id="manualFieldsBlock" class="hidden">
-            <label class="block text-[11px] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Название файла (без .docx)</label>
+            <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Название файла (без .docx)</label>
             <input id="manualFilenameInput" type="text" placeholder="Например: Конспект_лекции_1"
               class="ios-input w-full px-3.5 py-2.5" />
           </div>
         </div>
+
+        <!-- Кнопка Создать Word в левом столбце (на ПК встроена в левый столбец, на телефоне закреплена снизу) -->
+        <div id="bottomBar"
+          class="fixed bottom-0 left-0 right-0 z-40 px-4 pt-3 pb-[calc(14px+env(safe-area-inset-bottom))] ios-glass border-t ios-separator lg:static lg:p-0 lg:bg-transparent lg:backdrop-blur-none lg:border-t-0">
+          <button id="generateBtn" type="button" disabled
+            class="ios-primary-btn w-full py-3.5 px-6 rounded-[0.95rem] font-semibold active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed text-base">
+            Создать Word (.docx)
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ПРАВЫЙ СТОЛБЕЦ: зона Камера / Галерея + загруженные листы -->
+      <main class="space-y-4">
 
         <!-- Зона добавления фотографий -->
         <div id="dropZone" class="ios-card border-2 border-dashed ios-separator p-4 transition">
@@ -641,7 +666,7 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <button id="cameraBtn" type="button"
-              class="flex items-center justify-center gap-2 py-3 px-3 rounded-[14px] font-semibold text-[15px] active:scale-[0.98] transition"
+              class="flex items-center justify-center gap-2 py-3 px-3 rounded-[0.9rem] font-semibold text-[0.94rem] active:scale-[0.98] transition"
               style="background-color: var(--ios-input); color: var(--ios-text);">
               <svg class="w-5 h-5" style="color: var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -651,7 +676,7 @@
             </button>
 
             <button id="galleryBtn" type="button"
-              class="flex items-center justify-center gap-2 py-3 px-3 rounded-[14px] font-semibold text-[15px] active:scale-[0.98] transition"
+              class="flex items-center justify-center gap-2 py-3 px-3 rounded-[0.9rem] font-semibold text-[0.94rem] active:scale-[0.98] transition"
               style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -660,44 +685,30 @@
             </button>
           </div>
 
-          <p class="hidden sm:block text-center text-[12px] ios-label mt-2.5 pointer-events-none">
+          <p class="hidden sm:block text-center text-xs ios-label mt-2.5 pointer-events-none">
             Перетащите файлы в окно или вставьте через Ctrl+V
           </p>
         </div>
 
-      </div>
-
-      <!-- Правая рабочая область для листов -->
-      <main class="lg:col-span-7 xl:col-span-8">
         <!-- Пустое состояние для широкого экрана -->
-        <div id="emptyState" class="hidden lg:flex ios-card border border-dashed ios-separator min-h-[430px] flex-col items-center justify-center text-center p-8">
-          <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-3.5"
+        <div id="emptyState" class="hidden lg:flex ios-card border border-dashed ios-separator min-h-[260px] flex-col items-center justify-center text-center p-8">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-3"
             style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
-            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
             </svg>
           </div>
-          <h2 class="text-[17px] font-semibold">Здесь появятся страницы тетради</h2>
-          <p class="text-[13px] ios-label max-w-sm mt-1">
-            Нажмите «Галерея» слева, перетащите фотографии прямо в браузер или вставьте скриншот сочетанием Ctrl+V
+          <h2 class="text-base font-semibold">Здесь появятся страницы тетради</h2>
+          <p class="text-xs ios-label max-w-sm mt-1">
+            Нажмите «Галерея» выше, перетащите фотографии прямо в браузер или вставьте скриншот сочетанием Ctrl+V
           </p>
         </div>
 
         <!-- Сетка загруженных листов -->
-        <div id="previewGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        <div id="previewGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
       </main>
 
-    </div>
-  </div>
-
-  <!-- Нижняя панель с кнопкой по центру -->
-  <div id="bottomBar"
-    class="fixed bottom-0 left-0 right-0 z-40 pointer-events-none px-4 pb-[calc(14px+env(safe-area-inset-bottom))] pt-3 ios-glass border-t ios-separator lg:bg-transparent lg:backdrop-blur-none lg:border-t-0 lg:pb-6">
-    <div class="max-w-md mx-auto pointer-events-auto lg:ios-glass lg:p-2 lg:rounded-[22px] lg:border lg:ios-separator lg:shadow-2xl">
-      <button id="generateBtn" type="button" disabled
-        class="ios-primary-btn w-full py-3.5 px-6 rounded-[15px] font-semibold active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed text-[16px]">
-        Создать Word (.docx)
-      </button>
     </div>
   </div>
 
@@ -867,7 +878,7 @@
     manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
     document.head.appendChild(manifestLink);
 
-    // Элементы основного экрана и настроек документа
+    // Элементы основного экрана и дополнительных параметров
     const segmentedControl = document.getElementById('segmentedControl');
     const tabAutoBtn = document.getElementById('tabAutoBtn');
     const tabManualBtn = document.getElementById('tabManualBtn');
@@ -1188,7 +1199,7 @@
 
         card.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="text-[12px] font-semibold px-2.5 py-1 rounded-lg"
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg"
               style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">Лист ${idx + 1}</span>
             <div class="flex gap-1.5">
               <button onclick="moveImage(${idx}, -1)" aria-label="Вверх"
@@ -1205,7 +1216,7 @@
                 class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-xs font-bold">✕</button>
             </div>
           </div>
-          <div class="h-64 sm:h-56 rounded-[14px] overflow-hidden flex items-center justify-center p-2"
+          <div class="h-60 sm:h-52 rounded-[0.9rem] overflow-hidden flex items-center justify-center p-2"
             style="background-color: var(--ios-input);">
             <img src="${img.dataUrl}" style="transform: rotate(${img.rotation}deg); filter: ${filterStyle};"
               class="max-h-full max-w-full object-contain transition-transform duration-200 rounded-md" />
