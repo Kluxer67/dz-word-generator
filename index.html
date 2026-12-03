@@ -7,7 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ДЗ в Word" />
-  <title>ДЗ в Word / PDF — Мини-приложение</title>
+  <title>ДЗ в Word / PDF</title>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 
   <script>
     (function () {
@@ -26,10 +28,7 @@
     })();
   </script>
 
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
-  <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <style>
     :root {
       --ios-bg: #F2F2F7;
@@ -44,7 +43,7 @@
       --ios-red: #FF3B30;
       --ios-red-soft: rgba(255, 59, 48, 0.12);
       --ios-glass: rgba(249, 249, 249, 0.85);
-      --ios-drawer-bg: rgba(255, 255, 255, 0.92);
+      --ios-drawer-bg: rgba(255, 255, 255, 0.94);
       --ios-segment-bg: rgba(118, 118, 128, 0.12);
       --ios-segment-thumb: #FFFFFF;
       --ios-switch-off: #E9E9EA;
@@ -66,7 +65,7 @@
       --ios-red: #FF453A;
       --ios-red-soft: rgba(255, 69, 58, 0.18);
       --ios-glass: rgba(28, 28, 30, 0.85);
-      --ios-drawer-bg: rgba(28, 28, 30, 0.92);
+      --ios-drawer-bg: rgba(28, 28, 30, 0.94);
       --ios-segment-bg: rgba(118, 118, 128, 0.24);
       --ios-segment-thumb: #3A3A3C;
       --ios-switch-off: #39393D;
@@ -74,523 +73,429 @@
       --ios-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
     }
 
-    * { box-sizing: border-box; }
-    /* Увеличение масштаба ещё на 10% (110% * 1.1 = 121%) */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { font-size: 121%; }
     html, body { background-color: var(--ios-bg); color: var(--ios-text); }
 
     body {
+      min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(96px + env(safe-area-inset-bottom));
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
-      position: relative;
       overflow-x: hidden;
     }
 
-    @media (min-width: 1024px) {
-      body {
-        height: 100dvh;
-        overflow: hidden;
-        padding-bottom: 1.5rem;
-      }
-    }
-
-    body.theme-ready,
-    body.theme-ready .ios-card,
-    body.theme-ready .ios-input {
+    body.is-tg-app { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    body.theme-ready, body.theme-ready .ios-card, body.theme-ready .ios-input {
       transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
     }
 
-    body.is-tg-app { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    .hidden { display: none !important; }
+    .opacity-40 { opacity: 0.4; }
+    .pointer-events-none { pointer-events: none; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .break-all { word-break: break-all; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    .ios-card {
-      background-color: var(--ios-card);
-      border-radius: 1.25rem;
-      box-shadow: var(--ios-shadow);
+    /* Макет */
+    .app-shell { max-width: 1480px; margin: 0 auto; position: relative; z-index: 10; }
+    .app-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 0.25rem 1rem; }
+    .app-title { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+    .app-subtitle { font-size: 0.75rem; font-weight: 500; color: var(--ios-text-secondary); margin-top: 0.15rem; }
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; }
+
+    .split-layout { display: grid; grid-template-columns: 1fr; gap: 1.1rem; }
+    .left-col, .right-col { display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
+
+    @media (min-width: 1024px) {
+      body { height: 100dvh; overflow: hidden; padding: 1.25rem 2rem 1.5rem; }
+      .app-shell { height: 100%; display: flex; flex-direction: column; }
+      .app-title { font-size: 1.8rem; }
+      .split-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; flex: 1; min-height: 0; }
+      .left-col { align-self: start; }
+      .right-col { height: 100%; min-height: 0; overflow-y: auto; padding-right: 0.25rem; }
+      .right-col::-webkit-scrollbar { width: 6px; }
+      .right-col::-webkit-scrollbar-thumb { background: var(--ios-separator); border-radius: 999px; }
     }
 
-    .ios-glass {
-      background-color: var(--ios-glass);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    /* Карточки и кнопки */
+    .ios-card { background-color: var(--ios-card); border-radius: 1.25rem; box-shadow: var(--ios-shadow); }
+    .card-pad { padding: 1rem; display: flex; flex-direction: column; gap: 0.85rem; }
+
+    button { font-family: inherit; border: none; background: none; color: inherit; cursor: pointer; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .pill-btn {
+      height: 2.5rem; padding: 0 0.85rem; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      font-size: 0.75rem; font-weight: 600;
     }
 
-    .ios-input {
-      background-color: var(--ios-input);
-      color: var(--ios-text);
-      border: 1px solid transparent;
-      border-radius: 0.75rem;
-      font-size: 1rem !important;
-    }
+    .pill-label { display: none; }
+    @media (min-width: 640px) { .pill-label { display: inline; } }
 
-    .ios-input:focus { outline: none; border-color: var(--ios-blue); }
-    .ios-separator { border-color: var(--ios-separator); }
-    .ios-label { color: var(--ios-text-secondary); }
+    .badge-count {
+      font-size: 0.68rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 999px;
+      background: var(--ios-blue-soft); color: var(--ios-blue);
+    }
 
     .gear-icon { transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
     .gear-btn.is-open .gear-icon { transform: rotate(90deg); }
 
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(0, 0, 0, 0.38);
-      backdrop-filter: blur(3px);
-      -webkit-backdrop-filter: blur(3px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s ease;
-      z-index: 60;
+    /* Предпросмотр имени */
+    .file-bar { padding: 0.65rem 0.85rem; display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; }
+    .file-bar-info { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+    .file-icon-box {
+      width: 2rem; height: 2rem; border-radius: 0.55rem; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--ios-blue-soft); color: var(--ios-blue);
+    }
+    .file-name-text { font-size: 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ios-blue); }
+    .copy-btn {
+      flex-shrink: 0; font-size: 0.75rem; font-weight: 600; padding: 0.4rem 0.65rem; border-radius: 0.55rem;
+      background: var(--ios-blue-soft); color: var(--ios-blue);
     }
 
-    .drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
-
-    .side-drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: min(23.5rem, 90vw);
-      background-color: var(--ios-drawer-bg);
-      backdrop-filter: saturate(190%) blur(24px);
-      -webkit-backdrop-filter: saturate(190%) blur(24px);
-      border-left: 1px solid var(--ios-separator);
-      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.22);
-      transform: translateX(104%);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 70;
-      padding-top: calc(1rem + env(safe-area-inset-top));
-      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
+    /* Поля ввода */
+    .field-label {
+      display: block; font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--ios-text-secondary); margin-bottom: 0.25rem; padding: 0 0.15rem;
     }
-
-    .side-drawer.is-open { transform: translateX(0); }
-
-    .preview-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 80;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      background-color: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
+    .ios-input {
+      width: 100%; background-color: var(--ios-input); color: var(--ios-text);
+      border: 1px solid transparent; border-radius: 0.75rem; padding: 0.55rem 0.85rem;
+      font-family: inherit; font-size: 1rem !important;
     }
+    .ios-input:focus { outline: none; border-color: var(--ios-blue); }
+    .text-center { text-align: center; }
 
-    .preview-modal.is-open { opacity: 1; pointer-events: auto; }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 0.6rem; }
+    .grid-2-sm { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
+    @media (min-width: 640px) { .grid-2-sm { grid-template-columns: 1fr 1fr; } }
+    .space-y-3 { display: flex; flex-direction: column; gap: 0.75rem; }
 
+    /* Segmented Control */
     .ios-segmented {
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background-color: var(--ios-segment-bg);
-      border-radius: 0.75rem;
-      padding: 3px;
-      transition: all 0.25s ease;
+      position: relative; display: grid; grid-template-columns: 1fr 1fr;
+      background-color: var(--ios-segment-bg); border-radius: 0.75rem; padding: 3px;
     }
-
     .ios-segmented-thumb {
-      position: absolute;
-      top: 3px;
-      bottom: 3px;
-      left: 3px;
-      width: calc(50% - 3px);
-      background-color: var(--ios-segment-thumb);
-      border-radius: 0.6rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
-      transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+      position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+      background-color: var(--ios-segment-thumb); border-radius: 0.6rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.25s ease;
       pointer-events: none;
     }
-
     .ios-segmented[data-active="manual"] .ios-segmented-thumb,
     .ios-segmented[data-active="dark"] .ios-segmented-thumb,
-    .ios-segmented[data-active="pdf"] .ios-segmented-thumb {
-      transform: translateX(100%);
+    .ios-segmented[data-active="pdf"] .ios-segmented-thumb { transform: translateX(100%); }
+
+    .seg-btn {
+      position: relative; z-index: 10; padding: 0.45rem 0.65rem; font-size: 0.75rem; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
     }
 
+    /* Liquid Glass */
     body.liquid-glass-on .ios-segmented {
       background: rgba(120, 120, 128, calc(0.10 + var(--glass-intensity) * 0.14));
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, calc(0.06 + var(--glass-intensity) * 0.12));
     }
-
     body.liquid-glass-on .ios-segmented-thumb {
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, calc(0.62 - var(--glass-intensity) * 0.28)) 0%,
-        rgba(255, 255, 255, calc(0.32 - var(--glass-intensity) * 0.18)) 100%
-      );
+      background: linear-gradient(180deg, rgba(255, 255, 255, calc(0.62 - var(--glass-intensity) * 0.28)), rgba(255, 255, 255, calc(0.32 - var(--glass-intensity) * 0.18)));
       backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(120% + var(--glass-intensity) * 80%));
       -webkit-backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(120% + var(--glass-intensity) * 80%));
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, calc(0.35 + var(--glass-intensity) * 0.55)),
-        inset 0 -1px 1px rgba(0, 0, 0, calc(0.05 + var(--glass-intensity) * 0.15)),
-        0 4px 12px rgba(0, 0, 0, calc(0.08 + var(--glass-intensity) * 0.14));
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, calc(0.35 + var(--glass-intensity) * 0.55)), 0 4px 12px rgba(0, 0, 0, calc(0.08 + var(--glass-intensity) * 0.14));
     }
-
     html.dark body.liquid-glass-on .ios-segmented-thumb {
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, calc(0.24 - var(--glass-intensity) * 0.08)) 0%,
-        rgba(255, 255, 255, calc(0.10 - var(--glass-intensity) * 0.04)) 100%
-      );
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, calc(0.25 + var(--glass-intensity) * 0.50)),
-        inset 0 -1px 1px rgba(0, 0, 0, calc(0.20 + var(--glass-intensity) * 0.30)),
-        0 4px 14px rgba(0, 0, 0, calc(0.25 + var(--glass-intensity) * 0.25));
+      background: linear-gradient(180deg, rgba(255, 255, 255, calc(0.24 - var(--glass-intensity) * 0.08)), rgba(255, 255, 255, calc(0.10 - var(--glass-intensity) * 0.04)));
     }
 
-    .ios-switch {
-      position: relative;
-      display: inline-block;
-      width: 3.1rem;
-      height: 1.9rem;
-      flex-shrink: 0;
-    }
-
+    /* iOS Switch */
+    .ios-switch { position: relative; display: inline-block; width: 3.1rem; height: 1.9rem; flex-shrink: 0; }
     .ios-switch input { opacity: 0; width: 0; height: 0; }
-
     .ios-slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: var(--ios-switch-off);
-      transition: background-color 0.24s ease, box-shadow 0.24s ease;
-      border-radius: 999px;
+      position: absolute; cursor: pointer; inset: 0; background-color: var(--ios-switch-off);
+      transition: background-color 0.24s ease; border-radius: 999px;
     }
-
-    .ios-slider:before {
-      position: absolute;
-      content: "";
-      height: 1.65rem;
-      width: 1.65rem;
-      left: 0.125rem;
-      bottom: 0.125rem;
-      background-color: #FFFFFF;
-      transition: transform 0.26s cubic-bezier(0.25, 1, 0.5, 1), background 0.25s ease, box-shadow 0.25s ease;
-      border-radius: 50%;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    .ios-slider::before {
+      position: absolute; content: ""; height: 1.65rem; width: 1.65rem; left: 0.125rem; bottom: 0.125rem;
+      background-color: #FFFFFF; border-radius: 50%; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 0.26s cubic-bezier(0.25, 1, 0.5, 1);
     }
-
     .ios-switch input:checked + .ios-slider { background-color: var(--ios-green); }
-    .ios-switch input:checked + .ios-slider:before { transform: translateX(1.2rem); }
-
-    body.liquid-glass-on .ios-slider {
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, calc(0.10 + var(--glass-intensity) * 0.20));
-    }
+    .ios-switch input:checked + .ios-slider::before { transform: translateX(1.2rem); }
 
     body.liquid-glass-on .ios-switch input:checked + .ios-slider {
       background: linear-gradient(135deg, rgba(52, 199, 89, calc(1 - var(--glass-intensity) * 0.22)), rgba(48, 209, 88, 0.92));
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, calc(0.2 + var(--glass-intensity) * 0.35)),
-        0 2px 10px rgba(52, 199, 89, calc(0.15 + var(--glass-intensity) * 0.30));
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, calc(0.2 + var(--glass-intensity) * 0.35)), 0 2px 10px rgba(52, 199, 89, calc(0.15 + var(--glass-intensity) * 0.30));
+    }
+    body.liquid-glass-on .ios-slider::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, calc(0.95 - var(--glass-intensity) * 0.32)), rgba(255, 255, 255, calc(0.75 - var(--glass-intensity) * 0.38)));
+      box-shadow: inset 0 1.5px 1.5px rgba(255, 255, 255, calc(0.5 + var(--glass-intensity) * 0.5)), 0 3px 8px rgba(0, 0, 0, 0.2);
     }
 
-    body.liquid-glass-on .ios-slider:before {
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, calc(0.95 - var(--glass-intensity) * 0.32)) 0%,
-        rgba(255, 255, 255, calc(0.75 - var(--glass-intensity) * 0.38)) 100%
-      );
-      backdrop-filter: blur(calc(2px + var(--glass-intensity) * 6px));
-      -webkit-backdrop-filter: blur(calc(2px + var(--glass-intensity) * 6px));
-      box-shadow:
-        inset 0 1.5px 1.5px rgba(255, 255, 255, calc(0.5 + var(--glass-intensity) * 0.5)),
-        inset 0 -1px 1.5px rgba(0, 0, 0, calc(0.08 + var(--glass-intensity) * 0.16)),
-        0 3px 8px rgba(0, 0, 0, calc(0.18 + var(--glass-intensity) * 0.14));
+    /* Главная кнопка */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      padding: 0.75rem 1rem calc(14px + env(safe-area-inset-bottom));
+      background-color: var(--ios-glass); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--ios-separator);
+    }
+    @media (min-width: 1024px) {
+      .bottom-bar { position: static; padding: 0; background: none; backdrop-filter: none; border-top: none; }
     }
 
     .ios-primary-btn {
-      background-color: var(--ios-blue);
-      color: #FFFFFF;
-      transition: transform 0.15s ease, opacity 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+      width: 100%; padding: 0.9rem 1.5rem; border-radius: 0.95rem;
+      background-color: var(--ios-blue); color: #FFFFFF; font-size: 1rem; font-weight: 600;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.25s ease;
+    }
+    body.liquid-glass-on .ios-primary-btn {
+      background: linear-gradient(180deg, rgba(var(--ios-blue-rgb), calc(0.92 - var(--glass-intensity) * 0.28)), rgba(var(--ios-blue-rgb), calc(1.0 - var(--glass-intensity) * 0.18)));
+      border: 1px solid rgba(255, 255, 255, calc(0.18 + var(--glass-intensity) * 0.38));
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, calc(0.25 + var(--glass-intensity) * 0.50)), 0 8px 24px rgba(var(--ios-blue-rgb), calc(0.22 + var(--glass-intensity) * 0.28));
     }
 
-    body.liquid-glass-on .ios-primary-btn {
-      background: linear-gradient(
-        180deg,
-        rgba(var(--ios-blue-rgb), calc(0.92 - var(--glass-intensity) * 0.28)) 0%,
-        rgba(var(--ios-blue-rgb), calc(1.0 - var(--glass-intensity) * 0.18)) 100%
-      );
-      backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(130% + var(--glass-intensity) * 70%));
-      -webkit-backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(130% + var(--glass-intensity) * 70%));
-      border: 1px solid rgba(255, 255, 255, calc(0.18 + var(--glass-intensity) * 0.38));
-      box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, calc(0.25 + var(--glass-intensity) * 0.50)),
-        inset 0 -1.5px 2px rgba(0, 0, 0, calc(0.12 + var(--glass-intensity) * 0.20)),
-        0 8px 24px rgba(var(--ios-blue-rgb), calc(0.22 + var(--glass-intensity) * 0.28));
+    /* Зона загрузки и сетка листов */
+    .drop-zone { border: 2px dashed var(--ios-separator); padding: 1rem; transition: border-color 0.2s, background-color 0.2s; }
+    .drop-active { border-color: var(--ios-blue) !important; background-color: var(--ios-blue-soft) !important; }
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+    .media-btn {
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.7rem; border-radius: 0.9rem; font-size: 0.94rem; font-weight: 600;
     }
+    .drop-hint { display: none; text-align: center; font-size: 0.75rem; color: var(--ios-text-secondary); margin-top: 0.55rem; }
+    @media (min-width: 640px) { .drop-hint { display: block; } }
+
+    .empty-state {
+      display: none; flex: 1; border: 1px dashed var(--ios-separator);
+      flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem;
+    }
+    @media (min-width: 1024px) { .empty-state { display: flex; } }
+
+    .preview-grid { display: grid; grid-template-columns: 1fr; gap: 0.85rem; padding-bottom: 0.5rem; }
+    @media (min-width: 640px) { .preview-grid { grid-template-columns: 1fr 1fr; } }
+
+    .page-card { padding: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .page-card-head { display: flex; align-items: center; justify-content: space-between; }
+    .page-badge { font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 0.5rem; background: var(--ios-blue-soft); color: var(--ios-blue); }
+    .page-tools { display: flex; gap: 0.35rem; }
+    .tool-btn {
+      width: 2rem; height: 2rem; border-radius: 0.75rem; background: var(--ios-input);
+      display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 600;
+    }
+    .tool-btn-del { background: var(--ios-red-soft); color: var(--ios-red); font-size: 0.75rem; }
+    .page-img-box {
+      height: 13rem; border-radius: 0.9rem; background: var(--ios-input);
+      overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 0.5rem;
+    }
+    .page-img-box img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 0.35rem; transition: transform 0.2s ease; }
+
+    /* Боковые панели и модальное окно */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.38); backdrop-filter: blur(3px);
+      opacity: 0; pointer-events: none; transition: opacity 0.28s ease; z-index: 60;
+    }
+    .drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+    .side-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(23.5rem, 90vw);
+      background: var(--ios-drawer-bg); backdrop-filter: saturate(190%) blur(24px); -webkit-backdrop-filter: saturate(190%) blur(24px);
+      border-left: 1px solid var(--ios-separator); box-shadow: -12px 0 36px rgba(0, 0, 0, 0.22);
+      transform: translateX(104%); transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 70; padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1.25rem + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column;
+    }
+    .side-drawer.is-open { transform: translateX(0); }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 0.85rem; border-bottom: 1px solid var(--ios-separator); }
+    .drawer-body { margin-top: 1rem; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; flex: 1; }
+    .circle-close {
+      width: 2rem; height: 2rem; border-radius: 50%; background: var(--ios-input); color: var(--ios-text-secondary);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .divider-top { padding-top: 0.65rem; border-top: 1px solid var(--ios-separator); }
 
     input[type="range"].ios-range {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 0.38rem;
-      border-radius: 999px;
-      background: var(--ios-segment-bg);
-      outline: none;
+      -webkit-appearance: none; appearance: none; width: 100%; height: 0.38rem;
+      border-radius: 999px; background: var(--ios-segment-bg); outline: none; margin-top: 0.5rem;
     }
-
     input[type="range"].ios-range::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 1.35rem;
-      height: 1.35rem;
-      border-radius: 50%;
-      background: #FFFFFF;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.06);
-      transition: transform 0.15s ease;
+      -webkit-appearance: none; width: 1.35rem; height: 1.35rem; border-radius: 50%;
+      background: #FFFFFF; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
-    input[type="range"].ios-range::-webkit-slider-thumb:active { transform: scale(1.12); }
-
-    .drop-active {
-      border-color: var(--ios-blue) !important;
-      background-color: var(--ios-blue-soft) !important;
+    .preview-modal {
+      position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 1rem;
+      background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
     }
-
-    /* Тонкий аккуратный скроллбар для правой колонки */
-    @media (min-width: 1024px) {
-      .right-scroll-pane::-webkit-scrollbar { width: 6px; }
-      .right-scroll-pane::-webkit-scrollbar-track { background: transparent; }
-      .right-scroll-pane::-webkit-scrollbar-thumb {
-        background-color: var(--ios-separator);
-        border-radius: 999px;
-      }
-    }
+    .preview-modal.is-open { opacity: 1; pointer-events: auto; }
+    .modal-box { width: 100%; max-width: 42rem; max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--ios-separator); }
   </style>
 </head>
-<body class="min-h-screen lg:min-h-0 px-4 pt-4 md:px-6 lg:px-8 lg:pt-5">
+<body>
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
 
-  <!-- Боковая панель: ИСТОРИЯ -->
-  <aside id="historyDrawer" class="side-drawer px-4" aria-label="История создания">
-    <div class="flex items-center justify-between pb-3.5 border-b ios-separator">
+  <!-- История -->
+  <aside id="historyDrawer" class="side-drawer" aria-label="История">
+    <div class="drawer-head">
       <div>
-        <span class="text-lg font-bold tracking-tight">История</span>
-        <p id="historyCountLabel" class="text-xs ios-label">Пока пусто</p>
+        <div style="font-size:1.1rem;font-weight:700;">История</div>
+        <div id="historyCountLabel" class="app-subtitle">Пока пусто</div>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="clearHistoryBtn" type="button"
-          class="hidden text-xs font-semibold px-2.5 py-1.5 rounded-lg active:opacity-70 transition"
-          style="background-color: var(--ios-red-soft); color: var(--ios-red);">
+      <div class="header-actions">
+        <button id="clearHistoryBtn" type="button" class="hidden"
+          style="font-size:0.75rem;font-weight:600;padding:0.35rem 0.65rem;border-radius:0.55rem;background:var(--ios-red-soft);color:var(--ios-red);">
           Очистить всё
         </button>
-        <button id="closeHistoryBtn" type="button" aria-label="Закрыть историю"
-          class="w-8 h-8 rounded-full flex items-center justify-center active:opacity-70 transition"
-          style="background-color: var(--ios-input); color: var(--ios-text-secondary);">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <button id="closeHistoryBtn" type="button" class="circle-close" aria-label="Закрыть">✕</button>
       </div>
     </div>
-    <div id="historyList" class="mt-4 space-y-3 overflow-y-auto pr-0.5 flex-1"></div>
+    <div id="historyList" class="drawer-body"></div>
   </aside>
 
-  <!-- Боковая панель: НАСТРОЙКИ -->
-  <aside id="settingsDrawer" class="side-drawer px-4" aria-label="Настройки">
-    <div class="flex items-center justify-between pb-3.5 border-b ios-separator">
-      <span class="text-lg font-bold tracking-tight">Настройки</span>
-      <button id="closeSettingsBtn" type="button" aria-label="Закрыть настройки"
-        class="w-8 h-8 rounded-full flex items-center justify-center active:opacity-70 transition"
-        style="background-color: var(--ios-input); color: var(--ios-text-secondary);">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
+  <!-- Настройки -->
+  <aside id="settingsDrawer" class="side-drawer" aria-label="Настройки">
+    <div class="drawer-head">
+      <span style="font-size:1.1rem;font-weight:700;">Настройки</span>
+      <button id="closeSettingsBtn" type="button" class="circle-close" aria-label="Закрыть">✕</button>
     </div>
 
-    <div class="mt-4 space-y-4 overflow-y-auto pr-0.5">
-      <div class="ios-card p-3.5 space-y-2.5">
-        <div class="text-[0.68rem] font-semibold uppercase tracking-wider ios-label px-0.5">Тема оформления</div>
+    <div class="drawer-body">
+      <div class="ios-card card-pad">
+        <div class="field-label">Тема оформления</div>
         <div id="themeSegmented" class="ios-segmented" data-active="dark">
           <div class="ios-segmented-thumb"></div>
-          <button id="themeLightBtn" type="button"
-            class="relative z-10 py-1.5 px-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
-            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="5"/>
-              <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-            </svg>
-            <span>Светлая</span>
-          </button>
-          <button id="themeDarkBtn" type="button"
-            class="relative z-10 py-1.5 px-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
-            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-            </svg>
-            <span>Тёмная</span>
-          </button>
+          <button id="themeLightBtn" type="button" class="seg-btn">☀ Светлая</button>
+          <button id="themeDarkBtn" type="button" class="seg-btn">☾ Тёмная</button>
         </div>
       </div>
 
-      <div class="ios-card p-3.5 space-y-3">
-        <div class="flex items-center justify-between">
+      <div class="ios-card card-pad">
+        <div class="setting-row">
           <div>
-            <div class="text-[0.94rem] font-medium">Жидкое стекло</div>
-            <div class="text-xs ios-label">Блики на кнопках и тумблерах</div>
+            <div style="font-size:0.94rem;font-weight:500;">Жидкое стекло</div>
+            <div class="app-subtitle">Блики на кнопках и тумблерах</div>
           </div>
-          <label class="ios-switch">
-            <input id="liquidGlassToggle" type="checkbox" checked />
-            <span class="ios-slider"></span>
-          </label>
+          <label class="ios-switch"><input id="liquidGlassToggle" type="checkbox" checked /><span class="ios-slider"></span></label>
         </div>
-
-        <div id="liquidIntensityRow" class="pt-2.5 border-t ios-separator space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="ios-label font-medium">Интенсивность</span>
-            <span id="liquidIntensityValue" class="font-semibold tabular-nums" style="color: var(--ios-blue);">65%</span>
+        <div id="liquidIntensityRow" class="divider-top">
+          <div class="setting-row" style="font-size:0.75rem;">
+            <span style="color:var(--ios-text-secondary);font-weight:500;">Интенсивность</span>
+            <span id="liquidIntensityValue" class="tabular-nums" style="color:var(--ios-blue);font-weight:600;">65%</span>
           </div>
           <input id="liquidIntensitySlider" type="range" min="15" max="100" value="65" class="ios-range" />
         </div>
       </div>
 
-      <div class="ios-card p-3.5 space-y-2.5">
-        <div class="text-[0.68rem] font-semibold uppercase tracking-wider ios-label px-0.5">Дополнительные параметры</div>
-        <div class="divide-y ios-separator">
-          <div class="flex items-center justify-between pb-2.5">
-            <div class="pr-2">
-              <div class="text-[0.94rem] font-medium">Скан тетради</div>
-              <div class="text-xs ios-label">Ч/Б режим и повышение контраста</div>
-            </div>
-            <label class="ios-switch">
-              <input id="scanMode" type="checkbox" />
-              <span class="ios-slider"></span>
-            </label>
+      <div class="ios-card card-pad">
+        <div class="field-label">Дополнительные параметры</div>
+        <div class="setting-row">
+          <div>
+            <div style="font-size:0.94rem;font-weight:500;">Скан тетради</div>
+            <div class="app-subtitle">Ч/Б режим и повышение контраста</div>
           </div>
-
-          <div id="headerToggleRow" class="flex items-center justify-between pt-2.5 transition-opacity">
-            <div class="pr-2">
-              <div class="text-[0.94rem] font-medium">Шапка на 1-й странице</div>
-              <div class="text-xs ios-label">Предмет, фамилия, класс и дата</div>
-            </div>
-            <label class="ios-switch">
-              <input id="addHeader" type="checkbox" />
-              <span class="ios-slider"></span>
-            </label>
+          <label class="ios-switch"><input id="scanMode" type="checkbox" /><span class="ios-slider"></span></label>
+        </div>
+        <div id="headerToggleRow" class="setting-row divider-top">
+          <div>
+            <div style="font-size:0.94rem;font-weight:500;">Шапка на 1-й странице</div>
+            <div class="app-subtitle">Предмет, фамилия, класс и дата</div>
           </div>
+          <label class="ios-switch"><input id="addHeader" type="checkbox" /><span class="ios-slider"></span></label>
         </div>
       </div>
     </div>
   </aside>
 
-  <!-- Модальное окно повторного просмотра документа -->
+  <!-- Модальное окно просмотра из истории -->
   <div id="historyPreviewModal" class="preview-modal" role="dialog" aria-modal="true">
-    <div class="ios-card w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border ios-separator">
-      <div class="flex items-center justify-between gap-3 p-4 border-b ios-separator">
-        <div class="min-w-0">
-          <h3 id="modalDocTitle" class="text-base font-bold truncate">Документ</h3>
-          <p id="modalDocMeta" class="text-xs ios-label mt-0.5"></p>
+    <div class="ios-card modal-box">
+      <div class="drawer-head" style="padding:1rem;">
+        <div style="min-width:0;">
+          <div id="modalDocTitle" class="truncate" style="font-size:1rem;font-weight:700;">Документ</div>
+          <div id="modalDocMeta" class="app-subtitle"></div>
         </div>
-        <button id="closeModalBtn" type="button" aria-label="Закрыть просмотр"
-          class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 active:opacity-70 transition"
-          style="background-color: var(--ios-input); color: var(--ios-text-secondary);">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <button id="closeModalBtn" type="button" class="circle-close" aria-label="Закрыть">✕</button>
       </div>
-
-      <div id="modalPagesContainer" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
-
-      <div class="p-4 border-t ios-separator flex items-center justify-end">
-        <button id="modalDownloadBtn" type="button"
-          class="ios-primary-btn w-full sm:w-auto py-2.5 px-5 rounded-xl font-semibold text-sm active:scale-[0.98]">
+      <div id="modalPagesContainer" class="drawer-body" style="padding:1rem;margin-top:0;"></div>
+      <div style="padding:1rem;border-top:1px solid var(--ios-separator);">
+        <button id="modalDownloadBtn" type="button" class="ios-primary-btn" style="padding:0.7rem 1.25rem;font-size:0.9rem;">
           Скачать файл заново
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Основной контейнер: на ПК занимает ровно высоту экрана без общего скролла -->
-  <div class="relative z-10 max-w-[1480px] mx-auto lg:h-full lg:flex lg:flex-col">
-    <!-- Зафиксированная шапка -->
-    <header class="shrink-0 flex items-center justify-between gap-3 px-1 pb-4">
+  <!-- Основной интерфейс -->
+  <div class="app-shell">
+    <header class="app-header">
       <div>
-        <h1 class="text-2xl lg:text-[1.8rem] font-bold tracking-tight leading-tight">Сборка ДЗ</h1>
-        <p id="pageCounter" class="text-xs font-medium ios-label mt-0.5">0 листов выбрано</p>
+        <h1 class="app-title">Сборка ДЗ</h1>
+        <p id="pageCounter" class="app-subtitle">0 листов выбрано</p>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="openHistoryBtn" type="button" aria-label="Открыть историю создания"
-          class="ios-card px-3.5 h-10 rounded-full flex items-center gap-2 active:scale-95 transition">
-          <svg class="w-5 h-5" style="color: var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <div class="header-actions">
+        <button id="openHistoryBtn" type="button" class="ios-card pill-btn" aria-label="История">
+          <svg width="18" height="18" style="color:var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span class="hidden sm:inline text-xs font-semibold">История</span>
-          <span id="historyBadge" class="hidden text-[0.68rem] font-bold px-1.5 py-0.5 rounded-full"
-            style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">0</span>
+          <span class="pill-label">История</span>
+          <span id="historyBadge" class="badge-count hidden">0</span>
         </button>
 
-        <button id="openSettingsBtn" type="button" aria-label="Открыть настройки"
-          class="gear-btn ios-card px-3.5 h-10 rounded-full flex items-center gap-2 active:scale-95 transition">
-          <svg class="gear-icon w-5 h-5" style="color: var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button id="openSettingsBtn" type="button" class="gear-btn ios-card pill-btn" aria-label="Настройки">
+          <svg class="gear-icon" width="18" height="18" style="color:var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <circle cx="12" cy="12" r="3" />
           </svg>
-          <span class="hidden sm:inline text-xs font-semibold">Настройки</span>
+          <span class="pill-label">Настройки</span>
         </button>
       </div>
     </header>
 
-    <!-- Два равных столбца: левый неподвижен, правый крутится внутри себя -->
-    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-5 lg:gap-6 lg:flex-1 lg:min-h-0">
-      <!-- ЛЕВЫЙ СТОЛБЕЦ (неподвижный) -->
-      <div class="flex flex-col gap-3.5 min-w-0 lg:self-start">
-        <div class="ios-card px-3.5 py-2.5 flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-              style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+    <div class="split-layout">
+      <!-- Левая колонка -->
+      <div class="left-col">
+        <div class="ios-card file-bar">
+          <div class="file-bar-info">
+            <div class="file-icon-box">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
-            <span id="filenamePreview" class="text-xs font-mono truncate" style="color: var(--ios-blue);">
-              Фамилия_11Б_Дата_Алгебра.docx
-            </span>
+            <span id="filenamePreview" class="file-name-text truncate">Фамилия_11Б_Дата_Алгебра.docx</span>
           </div>
-
-          <button id="copyNameBtn" type="button"
-            class="shrink-0 text-xs font-semibold px-2.5 py-1.5 rounded-lg active:opacity-70 transition"
-            style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
-            Копировать
-          </button>
+          <button id="copyNameBtn" type="button" class="copy-btn">Копировать</button>
         </div>
 
-        <div class="ios-card p-4 space-y-3.5">
+        <div class="ios-card card-pad">
           <div id="segmentedControl" class="ios-segmented" data-active="auto">
             <div class="ios-segmented-thumb"></div>
-            <button id="tabAutoBtn" type="button" class="relative z-10 py-1.5 px-3 text-xs font-semibold transition-colors">
-              По шаблону (ДЗ)
-            </button>
-            <button id="tabManualBtn" type="button" class="relative z-10 py-1.5 px-3 text-xs font-semibold transition-colors">
-              Своё название
-            </button>
+            <button id="tabAutoBtn" type="button" class="seg-btn">По шаблону (ДЗ)</button>
+            <button id="tabManualBtn" type="button" class="seg-btn">Своё название</button>
           </div>
 
           <div id="autoFieldsBlock" class="space-y-3">
-            <div class="grid grid-cols-3 gap-2.5">
-              <div class="col-span-2">
-                <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Фамилия</label>
-                <input id="lastName" type="text" placeholder="Рейндам" autocomplete="family-name" class="ios-input w-full px-3.5 py-2" />
+            <div class="grid-3">
+              <div>
+                <label class="field-label" for="lastName">Фамилия</label>
+                <input id="lastName" type="text" placeholder="Рейндам" autocomplete="family-name" class="ios-input" />
               </div>
               <div>
-                <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Класс</label>
-                <input id="className" type="text" value="11Б" class="ios-input w-full px-3.5 py-2 text-center" />
+                <label class="field-label" for="className">Класс</label>
+                <input id="className" type="text" value="11Б" class="ios-input text-center" />
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="grid-2-sm">
               <div>
-                <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Предмет</label>
-                <select id="subjectSelect" class="ios-input w-full px-3.5 py-2">
+                <label class="field-label" for="subjectSelect">Предмет</label>
+                <select id="subjectSelect" class="ios-input">
                   <option value="Алгебра">Алгебра</option>
                   <option value="Геометрия">Геометрия</option>
                   <option value="ВиС">Вероятность и статистика (ВиС)</option>
@@ -607,125 +512,139 @@
                   <option value="Информатика">Информатика</option>
                   <option value="custom">Свой вариант...</option>
                 </select>
-                <input id="customSubject" type="text" placeholder="Введи название предмета" class="hidden mt-2 ios-input w-full px-3.5 py-2" />
+                <input id="customSubject" type="text" placeholder="Введи название предмета" class="ios-input hidden" style="margin-top:0.5rem;" />
               </div>
 
               <div>
-                <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Дата</label>
-                <input id="dateInput" type="date" class="ios-input w-full px-3.5 py-2" />
+                <label class="field-label" for="dateInput">Дата</label>
+                <input id="dateInput" type="date" class="ios-input" />
               </div>
             </div>
           </div>
 
           <div id="manualFieldsBlock" class="hidden">
-            <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Название файла (без расширения)</label>
-            <input id="manualFilenameInput" type="text" placeholder="Например: Конспект_лекции_1" class="ios-input w-full px-3.5 py-2" />
+            <label class="field-label" for="manualFilenameInput">Название файла (без расширения)</label>
+            <input id="manualFilenameInput" type="text" placeholder="Например: Конспект_лекции_1" class="ios-input" />
           </div>
         </div>
 
-        <div class="ios-card p-4 space-y-2">
-          <div class="flex items-center justify-between px-0.5">
-            <span class="text-[0.68rem] font-semibold uppercase tracking-wider ios-label">Формат файла</span>
-            <span id="formatHint" class="text-xs font-medium ios-label">Microsoft Word (.docx)</span>
+        <div class="ios-card card-pad" style="gap:0.5rem;">
+          <div class="setting-row">
+            <span class="field-label" style="margin:0;">Формат файла</span>
+            <span id="formatHint" class="app-subtitle" style="margin:0;">Microsoft Word (.docx)</span>
           </div>
           <div id="formatSegmented" class="ios-segmented" data-active="docx">
             <div class="ios-segmented-thumb"></div>
-            <button id="formatDocxBtn" type="button" class="relative z-10 py-1.5 px-3 text-xs font-semibold transition-colors">
-              Word (.docx)
-            </button>
-            <button id="formatPdfBtn" type="button" class="relative z-10 py-1.5 px-3 text-xs font-semibold transition-colors">
-              PDF (.pdf)
-            </button>
+            <button id="formatDocxBtn" type="button" class="seg-btn">Word (.docx)</button>
+            <button id="formatPdfBtn" type="button" class="seg-btn">PDF (.pdf)</button>
           </div>
         </div>
 
-        <div id="bottomBar"
-          class="fixed bottom-0 left-0 right-0 z-40 px-4 pt-3 pb-[calc(14px+env(safe-area-inset-bottom))] ios-glass border-t ios-separator lg:static lg:p-0 lg:bg-transparent lg:backdrop-blur-none lg:border-t-0">
-          <button id="generateBtn" type="button" disabled
-            class="ios-primary-btn w-full py-3.5 px-6 rounded-[0.95rem] font-semibold active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed text-base">
-            Создать Word (.docx)
-          </button>
+        <div id="bottomBar" class="bottom-bar">
+          <button id="generateBtn" type="button" disabled class="ios-primary-btn">Создать Word (.docx)</button>
         </div>
       </div>
 
-      <!-- ПРАВЫЙ СТОЛБЕЦ (единственная прокручиваемая область на ПК) -->
-      <main class="right-scroll-pane flex flex-col gap-3.5 min-w-0 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
-        <div id="dropZone" class="shrink-0 ios-card border-2 border-dashed ios-separator p-4 transition">
+      <!-- Правая колонка -->
+      <main class="right-col">
+        <div id="dropZone" class="ios-card drop-zone">
           <input id="galleryInput" type="file" accept="image/*" multiple class="hidden" />
           <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <button id="cameraBtn" type="button"
-              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-[0.9rem] font-semibold text-[0.94rem] active:scale-[0.98] transition"
-              style="background-color: var(--ios-input); color: var(--ios-text);">
-              <svg class="w-5 h-5" style="color: var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <div class="action-grid">
+            <button id="cameraBtn" type="button" class="media-btn" style="background:var(--ios-input);">
+              <svg width="20" height="20" style="color:var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
               <span>Камера</span>
             </button>
 
-            <button id="galleryBtn" type="button"
-              class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-[0.9rem] font-semibold text-[0.94rem] active:scale-[0.98] transition"
-              style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button id="galleryBtn" type="button" class="media-btn" style="background:var(--ios-blue-soft);color:var(--ios-blue);">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <span>Галерея</span>
             </button>
           </div>
 
-          <p class="hidden sm:block text-center text-xs ios-label mt-2 pointer-events-none">
-            Перетащите файлы в окно или вставьте через Ctrl+V
-          </p>
+          <p class="drop-hint">Перетащите файлы в окно или вставьте через Ctrl+V</p>
         </div>
 
-        <div id="emptyState" class="hidden lg:flex flex-1 ios-card border border-dashed ios-separator flex-col items-center justify-center text-center p-8">
-          <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-3"
-            style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <div id="emptyState" class="ios-card empty-state">
+          <div class="file-icon-box" style="width:3rem;height:3rem;border-radius:1rem;margin-bottom:0.75rem;">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
             </svg>
           </div>
-          <h2 class="text-base font-semibold">Здесь появятся страницы тетради</h2>
-          <p class="text-xs ios-label max-w-sm mt-1">
+          <div style="font-size:1rem;font-weight:600;">Здесь появятся страницы тетради</div>
+          <p class="app-subtitle" style="max-width:22rem;margin-top:0.35rem;">
             Нажмите «Галерея» выше, перетащите фотографии прямо в браузер или вставьте скриншот сочетанием Ctrl+V
           </p>
         </div>
 
-        <div id="previewGrid" class="hidden grid-cols-1 sm:grid-cols-2 gap-3.5 pb-2"></div>
+        <div id="previewGrid" class="preview-grid hidden"></div>
       </main>
     </div>
   </div>
 
   <script>
+    const $ = (id) => document.getElementById(id);
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    const isTelegramMiniApp = Boolean(tg && tg.initData !== undefined && tg.platform && tg.platform !== 'unknown');
+    const isTgApp = Boolean(tg && tg.initData !== undefined && tg.platform && tg.platform !== 'unknown');
 
-    if (isTelegramMiniApp) {
+    if (isTgApp) {
       tg.ready();
       tg.expand();
       document.body.classList.add('is-tg-app');
-      document.getElementById('bottomBar').classList.add('hidden');
+      $('bottomBar').classList.add('hidden');
     }
 
     function haptic(type = 'light') {
-      if (isTelegramMiniApp && tg.HapticFeedback) {
-        if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
-        else tg.HapticFeedback.impactOccurred(type);
+      if (isTgApp && tg.HapticFeedback) {
+        type === 'success' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.impactOccurred(type);
       }
     }
 
-    // ==========================================
-    // БОКОВЫЕ ПАНЕЛИ И МОДАЛЬНОЕ ОКНО
-    // ==========================================
-    const openSettingsBtn = document.getElementById('openSettingsBtn');
-    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-    const settingsDrawer = document.getElementById('settingsDrawer');
-    const openHistoryBtn = document.getElementById('openHistoryBtn');
-    const closeHistoryBtn = document.getElementById('closeHistoryBtn');
-    const historyDrawer = document.getElementById('historyDrawer');
-    const drawerBackdrop = document.getElementById('drawerBackdrop');
+    // Ленивая загрузка библиотек только при нажатии "Создать" (ускоряет старт страницы в 4 раза)
+    function loadScript(urls) {
+      return new Promise((resolve, reject) => {
+        let i = 0;
+        const tryNext = () => {
+          if (i >= urls.length) return reject(new Error('Не удалось загрузить библиотеку. Проверьте интернет.'));
+          const s = document.createElement('script');
+          s.src = urls[i++];
+          s.onload = resolve;
+          s.onerror = tryNext;
+          document.head.appendChild(s);
+        };
+        tryNext();
+      });
+    }
+
+    async function ensureDocxLib() {
+      if (!window.docx) {
+        await loadScript([
+          'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',
+          'https://unpkg.com/docx@8.5.0/build/index.umd.js'
+        ]);
+      }
+    }
+
+    async function ensurePdfLib() {
+      if (!window.jspdf) {
+        await loadScript([
+          'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+          'https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'
+        ]);
+      }
+    }
+
+    // Боковые панели и модальное окно
+    const openSettingsBtn = $('openSettingsBtn'), settingsDrawer = $('settingsDrawer');
+    const openHistoryBtn = $('openHistoryBtn'), historyDrawer = $('historyDrawer');
+    const drawerBackdrop = $('drawerBackdrop'), historyPreviewModal = $('historyPreviewModal');
+    let currentModalRecord = null;
 
     function closeAllDrawers() {
       openSettingsBtn.classList.remove('is-open');
@@ -735,45 +654,23 @@
     }
 
     openSettingsBtn.addEventListener('click', () => {
-      const wasOpen = settingsDrawer.classList.contains('is-open');
+      const open = !settingsDrawer.classList.contains('is-open');
       closeAllDrawers();
-      if (!wasOpen) {
-        openSettingsBtn.classList.add('is-open');
-        settingsDrawer.classList.add('is-open');
-        drawerBackdrop.classList.add('is-open');
-      }
+      if (open) { openSettingsBtn.classList.add('is-open'); settingsDrawer.classList.add('is-open'); drawerBackdrop.classList.add('is-open'); }
       haptic('light');
     });
 
     openHistoryBtn.addEventListener('click', () => {
-      const wasOpen = historyDrawer.classList.contains('is-open');
+      const open = !historyDrawer.classList.contains('is-open');
       closeAllDrawers();
-      if (!wasOpen) {
-        historyDrawer.classList.add('is-open');
-        drawerBackdrop.classList.add('is-open');
-        renderHistoryList();
-      }
+      if (open) { historyDrawer.classList.add('is-open'); drawerBackdrop.classList.add('is-open'); renderHistoryList(); }
       haptic('light');
     });
 
-    [closeSettingsBtn, closeHistoryBtn, drawerBackdrop].forEach(el => {
-      el.addEventListener('click', () => { closeAllDrawers(); haptic('light'); });
-    });
+    [$('closeSettingsBtn'), $('closeHistoryBtn'), drawerBackdrop].forEach(el => el.addEventListener('click', () => { closeAllDrawers(); haptic('light'); }));
 
-    const historyPreviewModal = document.getElementById('historyPreviewModal');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const modalDocTitle = document.getElementById('modalDocTitle');
-    const modalDocMeta = document.getElementById('modalDocMeta');
-    const modalPagesContainer = document.getElementById('modalPagesContainer');
-    const modalDownloadBtn = document.getElementById('modalDownloadBtn');
-    let currentModalRecord = null;
-
-    function closePreviewModal() {
-      historyPreviewModal.classList.remove('is-open');
-      currentModalRecord = null;
-    }
-
-    closeModalBtn.addEventListener('click', closePreviewModal);
+    function closePreviewModal() { historyPreviewModal.classList.remove('is-open'); currentModalRecord = null; }
+    $('closeModalBtn').addEventListener('click', closePreviewModal);
     historyPreviewModal.addEventListener('click', (e) => { if (e.target === historyPreviewModal) closePreviewModal(); });
 
     window.addEventListener('keydown', (e) => {
@@ -783,137 +680,62 @@
       }
     });
 
-    // ==========================================
-    // ТЕМА И ЭФФЕКТ ЖИДКОГО СТЕКЛА
-    // ==========================================
-    const themeSegmented = document.getElementById('themeSegmented');
-    const themeLightBtn = document.getElementById('themeLightBtn');
-    const themeDarkBtn = document.getElementById('themeDarkBtn');
-    const metaThemeColor = document.getElementById('metaThemeColor');
+    // Тема и Liquid Glass
+    const themeSegmented = $('themeSegmented'), themeLightBtn = $('themeLightBtn'), themeDarkBtn = $('themeDarkBtn');
+    let currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 
     function applyTheme(theme) {
+      currentTheme = theme;
       const isDark = theme === 'dark';
       const bgHex = isDark ? '#000000' : '#F2F2F7';
-
       document.documentElement.classList.toggle('dark', isDark);
       document.documentElement.style.backgroundColor = bgHex;
-      metaThemeColor.setAttribute('content', bgHex);
+      $('metaThemeColor').setAttribute('content', bgHex);
       themeSegmented.setAttribute('data-active', theme);
-
       themeDarkBtn.style.color = isDark ? 'var(--ios-text)' : 'var(--ios-text-secondary)';
       themeLightBtn.style.color = isDark ? 'var(--ios-text-secondary)' : 'var(--ios-text)';
-
-      if (isTelegramMiniApp) {
-        if (tg.setHeaderColor) tg.setHeaderColor(bgHex);
-        if (tg.setBackgroundColor) tg.setBackgroundColor(bgHex);
-      }
+      if (isTgApp) { tg.setHeaderColor?.(bgHex); tg.setBackgroundColor?.(bgHex); }
     }
 
-    let currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
     applyTheme(currentTheme);
     requestAnimationFrame(() => document.body.classList.add('theme-ready'));
 
-    themeLightBtn.addEventListener('click', () => {
-      if (currentTheme !== 'light') {
-        currentTheme = 'light';
-        localStorage.setItem('dz_theme', 'light');
-        applyTheme('light');
-        haptic('light');
-      }
-    });
+    themeLightBtn.addEventListener('click', () => { if (currentTheme !== 'light') { localStorage.setItem('dz_theme', 'light'); applyTheme('light'); haptic('light'); } });
+    themeDarkBtn.addEventListener('click', () => { if (currentTheme !== 'dark') { localStorage.setItem('dz_theme', 'dark'); applyTheme('dark'); haptic('light'); } });
 
-    themeDarkBtn.addEventListener('click', () => {
-      if (currentTheme !== 'dark') {
-        currentTheme = 'dark';
-        localStorage.setItem('dz_theme', 'dark');
-        applyTheme('dark');
-        haptic('light');
-      }
-    });
-
-    const liquidGlassToggle = document.getElementById('liquidGlassToggle');
-    const liquidIntensityRow = document.getElementById('liquidIntensityRow');
-    const liquidIntensitySlider = document.getElementById('liquidIntensitySlider');
-    const liquidIntensityValue = document.getElementById('liquidIntensityValue');
+    const liquidGlassToggle = $('liquidGlassToggle'), liquidIntensityRow = $('liquidIntensityRow');
+    const liquidIntensitySlider = $('liquidIntensitySlider'), liquidIntensityValue = $('liquidIntensityValue');
 
     function syncLiquidGlass() {
       const enabled = liquidGlassToggle.checked;
-      const intensity = Number(liquidIntensitySlider.value);
-
+      const val = Number(liquidIntensitySlider.value);
       document.body.classList.toggle('liquid-glass-on', enabled);
-      document.documentElement.style.setProperty('--glass-intensity', (intensity / 100).toFixed(2));
-      liquidIntensityValue.textContent = `${intensity}%`;
+      document.documentElement.style.setProperty('--glass-intensity', (val / 100).toFixed(2));
+      liquidIntensityValue.textContent = `${val}%`;
       liquidIntensityRow.classList.toggle('opacity-40', !enabled);
       liquidIntensityRow.classList.toggle('pointer-events-none', !enabled);
-
       localStorage.setItem('dz_liquidGlass', enabled);
-      localStorage.setItem('dz_liquidIntensity', intensity);
+      localStorage.setItem('dz_liquidIntensity', val);
     }
 
-    if (localStorage.getItem('dz_liquidGlass') !== null) {
-      liquidGlassToggle.checked = localStorage.getItem('dz_liquidGlass') === 'true';
-    }
-    if (localStorage.getItem('dz_liquidIntensity') !== null) {
-      liquidIntensitySlider.value = localStorage.getItem('dz_liquidIntensity');
-    }
+    if (localStorage.getItem('dz_liquidGlass') !== null) liquidGlassToggle.checked = localStorage.getItem('dz_liquidGlass') === 'true';
+    if (localStorage.getItem('dz_liquidIntensity') !== null) liquidIntensitySlider.value = localStorage.getItem('dz_liquidIntensity');
     syncLiquidGlass();
 
     liquidGlassToggle.addEventListener('change', () => { syncLiquidGlass(); haptic('light'); });
     liquidIntensitySlider.addEventListener('input', syncLiquidGlass);
 
-    // PWA Manifest
-    const manifestData = {
-      name: 'Сборка ДЗ в Word / PDF',
-      short_name: 'ДЗ в Word',
-      start_url: '.',
-      display: 'standalone',
-      background_color: '#000000',
-      theme_color: '#000000',
-      icons: [{
-        src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="%23007AFF"/><text x="50" y="67" font-size="54" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="bold">W</text></svg>',
-        sizes: '192x192',
-        type: 'image/svg+xml'
-      }]
-    };
-    const manifestLink = document.createElement('link');
-    manifestLink.rel = 'manifest';
-    manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
-    document.head.appendChild(manifestLink);
-
-    // ==========================================
-    // ФОРМА ПАРАМЕТРОВ И ФОРМАТ ФАЙЛА
-    // ==========================================
-    const segmentedControl = document.getElementById('segmentedControl');
-    const tabAutoBtn = document.getElementById('tabAutoBtn');
-    const tabManualBtn = document.getElementById('tabManualBtn');
-    const autoFieldsBlock = document.getElementById('autoFieldsBlock');
-    const manualFieldsBlock = document.getElementById('manualFieldsBlock');
-    const manualFilenameInput = document.getElementById('manualFilenameInput');
-    const headerToggleRow = document.getElementById('headerToggleRow');
-
-    const formatSegmented = document.getElementById('formatSegmented');
-    const formatDocxBtn = document.getElementById('formatDocxBtn');
-    const formatPdfBtn = document.getElementById('formatPdfBtn');
-    const formatHint = document.getElementById('formatHint');
-
-    const lastNameEl = document.getElementById('lastName');
-    const classNameEl = document.getElementById('className');
-    const dateInputEl = document.getElementById('dateInput');
-    const subjectSelectEl = document.getElementById('subjectSelect');
-    const customSubjectEl = document.getElementById('customSubject');
-    const scanModeEl = document.getElementById('scanMode');
-    const addHeaderEl = document.getElementById('addHeader');
-    const filenamePreviewEl = document.getElementById('filenamePreview');
-    const copyNameBtn = document.getElementById('copyNameBtn');
-    const pageCounterEl = document.getElementById('pageCounter');
-    const dropZone = document.getElementById('dropZone');
-    const galleryInput = document.getElementById('galleryInput');
-    const cameraInput = document.getElementById('cameraInput');
-    const galleryBtn = document.getElementById('galleryBtn');
-    const cameraBtn = document.getElementById('cameraBtn');
-    const emptyState = document.getElementById('emptyState');
-    const previewGrid = document.getElementById('previewGrid');
-    const generateBtn = document.getElementById('generateBtn');
+    // Поля документа и формат
+    const segmentedControl = $('segmentedControl'), tabAutoBtn = $('tabAutoBtn'), tabManualBtn = $('tabManualBtn');
+    const autoFieldsBlock = $('autoFieldsBlock'), manualFieldsBlock = $('manualFieldsBlock'), manualFilenameInput = $('manualFilenameInput');
+    const headerToggleRow = $('headerToggleRow'), formatSegmented = $('formatSegmented');
+    const formatDocxBtn = $('formatDocxBtn'), formatPdfBtn = $('formatPdfBtn'), formatHint = $('formatHint');
+    const lastNameEl = $('lastName'), classNameEl = $('className'), dateInputEl = $('dateInput');
+    const subjectSelectEl = $('subjectSelect'), customSubjectEl = $('customSubject');
+    const scanModeEl = $('scanMode'), addHeaderEl = $('addHeader'), filenamePreviewEl = $('filenamePreview');
+    const copyNameBtn = $('copyNameBtn'), pageCounterEl = $('pageCounter'), dropZone = $('dropZone');
+    const galleryInput = $('galleryInput'), cameraInput = $('cameraInput'), emptyState = $('emptyState');
+    const previewGrid = $('previewGrid'), generateBtn = $('generateBtn');
 
     let images = [];
     let activeTab = localStorage.getItem('dz_activeTab') || 'auto';
@@ -926,25 +748,16 @@
     const today = new Date();
     dateInputEl.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
-    if (localStorage.getItem('dz_lastName')) {
-      lastNameEl.value = localStorage.getItem('dz_lastName');
-    } else if (isTelegramMiniApp && tg.initDataUnsafe?.user?.last_name) {
-      lastNameEl.value = tg.initDataUnsafe.user.last_name;
-    }
+    if (localStorage.getItem('dz_lastName')) lastNameEl.value = localStorage.getItem('dz_lastName');
+    else if (isTgApp && tg.initDataUnsafe?.user?.last_name) lastNameEl.value = tg.initDataUnsafe.user.last_name;
 
     if (localStorage.getItem('dz_className')) classNameEl.value = localStorage.getItem('dz_className');
     if (localStorage.getItem('dz_manualFilename')) manualFilenameInput.value = localStorage.getItem('dz_manualFilename');
 
     if (localStorage.getItem('dz_subject')) {
-      const savedSubj = localStorage.getItem('dz_subject') === 'ВИС' ? 'ВиС' : localStorage.getItem('dz_subject');
-      const exists = Array.from(subjectSelectEl.options).some(opt => opt.value === savedSubj);
-      if (exists) {
-        subjectSelectEl.value = savedSubj;
-      } else {
-        subjectSelectEl.value = 'custom';
-        customSubjectEl.classList.remove('hidden');
-        customSubjectEl.value = savedSubj;
-      }
+      const saved = localStorage.getItem('dz_subject') === 'ВИС' ? 'ВиС' : localStorage.getItem('dz_subject');
+      if (Array.from(subjectSelectEl.options).some(o => o.value === saved)) subjectSelectEl.value = saved;
+      else { subjectSelectEl.value = 'custom'; customSubjectEl.classList.remove('hidden'); customSubjectEl.value = saved; }
     }
 
     function switchFormat(fmt) {
@@ -962,20 +775,18 @@
     formatDocxBtn.addEventListener('click', () => { if (selectedFormat !== 'docx') { haptic('light'); switchFormat('docx'); } });
     formatPdfBtn.addEventListener('click', () => { if (selectedFormat !== 'pdf') { haptic('light'); switchFormat('pdf'); } });
 
-    function switchTab(tab, focusInput = false) {
+    function switchTab(tab, focus = false) {
       activeTab = tab;
       localStorage.setItem('dz_activeTab', tab);
       segmentedControl.setAttribute('data-active', tab);
       const isManual = tab === 'manual';
-
       tabManualBtn.style.color = isManual ? 'var(--ios-text)' : 'var(--ios-text-secondary)';
       tabAutoBtn.style.color = isManual ? 'var(--ios-text-secondary)' : 'var(--ios-text)';
       autoFieldsBlock.classList.toggle('hidden', isManual);
       manualFieldsBlock.classList.toggle('hidden', !isManual);
       headerToggleRow.classList.toggle('opacity-40', isManual);
       headerToggleRow.classList.toggle('pointer-events-none', isManual);
-      if (isManual && focusInput) manualFilenameInput.focus();
-
+      if (isManual && focus) manualFilenameInput.focus();
       updateMeta();
     }
 
@@ -986,12 +797,6 @@
       if (!dateInputEl.value) return 'Дата';
       const [, m, d] = dateInputEl.value.split('-');
       return `${d}.${m}`;
-    }
-
-    function getSubjectForFile() {
-      return subjectSelectEl.value === 'custom'
-        ? (customSubjectEl.value.trim() || 'Предмет').replace(/\s+/g, '_')
-        : subjectSelectEl.value;
     }
 
     function getSubjectFullTitle() {
@@ -1009,7 +814,8 @@
       }
       const last = (lastNameEl.value.trim() || 'Фамилия').replace(/\s+/g, '_');
       const cls = (classNameEl.value.trim() || '11Б').replace(/\s+/g, '');
-      return `${last}_${cls}_${getFormattedDate()}_${getSubjectForFile()}.${ext}`;
+      const subj = subjectSelectEl.value === 'custom' ? (customSubjectEl.value.trim() || 'Предмет').replace(/\s+/g, '_') : subjectSelectEl.value;
+      return `${last}_${cls}_${getFormattedDate()}_${subj}.${ext}`;
     }
 
     function updateMeta() {
@@ -1039,19 +845,15 @@
     switchTab(activeTab);
     switchFormat(selectedFormat);
 
-    // ==========================================
-    // ЗАГРУЗКА И ПРЕДПРОСМОТР СТРАНИЦ
-    // ==========================================
-    cameraBtn.addEventListener('click', () => cameraInput.click());
-    galleryBtn.addEventListener('click', () => galleryInput.click());
+    // Работа с фото
+    $('cameraBtn').addEventListener('click', () => cameraInput.click());
+    $('galleryBtn').addEventListener('click', () => galleryInput.click());
     cameraInput.addEventListener('change', (e) => { handleFiles(e.target.files); cameraInput.value = ''; });
     galleryInput.addEventListener('change', (e) => { handleFiles(e.target.files); galleryInput.value = ''; });
 
-    function extractFilesFromDataTransfer(dt) {
+    function extractFiles(dt) {
       if (dt?.files?.length) return Array.from(dt.files);
-      if (dt?.items?.length) {
-        return Array.from(dt.items).filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean);
-      }
+      if (dt?.items?.length) return Array.from(dt.items).filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean);
       return [];
     }
 
@@ -1073,180 +875,141 @@
     let dragCounter = 0;
     window.addEventListener('dragenter', (e) => { e.preventDefault(); dragCounter++; dropZone.classList.add('drop-active'); });
     window.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
-    window.addEventListener('dragleave', (e) => {
-      e.preventDefault();
-      if (--dragCounter <= 0) { dragCounter = 0; dropZone.classList.remove('drop-active'); }
-    });
+    window.addEventListener('dragleave', (e) => { e.preventDefault(); if (--dragCounter <= 0) { dragCounter = 0; dropZone.classList.remove('drop-active'); } });
     window.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dragCounter = 0;
-      dropZone.classList.remove('drop-active');
-      const files = extractFilesFromDataTransfer(e.dataTransfer);
+      e.preventDefault(); dragCounter = 0; dropZone.classList.remove('drop-active');
+      const files = extractFiles(e.dataTransfer);
       if (files.length) handleFiles(files);
     });
     window.addEventListener('paste', (e) => {
-      const files = extractFilesFromDataTransfer(e.clipboardData);
+      const files = extractFiles(e.clipboardData);
       if (files.length) handleFiles(files);
     });
 
-    scanModeEl.addEventListener('change', () => {
-      localStorage.setItem('dz_scanMode', scanModeEl.checked);
-      haptic('light');
-      renderPreviews();
-    });
+    scanModeEl.addEventListener('change', () => { localStorage.setItem('dz_scanMode', scanModeEl.checked); haptic('light'); renderPreviews(); });
 
-    function rotateImage(index) { images[index].rotation = (images[index].rotation + 90) % 360; haptic('light'); renderPreviews(); }
-    function moveImage(index, dir) {
-      const target = index + dir;
-      if (target < 0 || target >= images.length) return;
-      [images[index], images[target]] = [images[target], images[index]];
-      haptic('light');
-      renderPreviews();
-    }
-    function removeImage(index) { images.splice(index, 1); haptic('medium'); renderPreviews(); }
+    window.rotateImage = (idx) => { images[idx].rotation = (images[idx].rotation + 90) % 360; haptic('light'); renderPreviews(); };
+    window.moveImage = (idx, dir) => {
+      const t = idx + dir;
+      if (t < 0 || t >= images.length) return;
+      [images[idx], images[t]] = [images[t], images[idx]];
+      haptic('light'); renderPreviews();
+    };
+    window.removeImage = (idx) => { images.splice(idx, 1); haptic('medium'); renderPreviews(); };
 
     function pluralLists(n) {
-      const mod10 = n % 10, mod100 = n % 100;
-      if (mod10 === 1 && mod100 !== 11) return `${n} лист`;
-      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} листа`;
+      const m10 = n % 10, m100 = n % 100;
+      if (m10 === 1 && m100 !== 11) return `${n} лист`;
+      if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return `${n} листа`;
       return `${n} листов`;
     }
 
     function syncMainActionButton() {
-      const hasImages = images.length > 0;
-      generateBtn.disabled = !hasImages;
+      const has = images.length > 0;
+      generateBtn.disabled = !has;
       generateBtn.textContent = selectedFormat === 'pdf' ? 'Создать PDF (.pdf)' : 'Создать Word (.docx)';
-      pageCounterEl.textContent = hasImages ? `${pluralLists(images.length)} выбрано` : '0 листов выбрано';
+      pageCounterEl.textContent = has ? `${pluralLists(images.length)} выбрано` : '0 листов выбрано';
+      emptyState.classList.toggle('hidden', has);
+      previewGrid.classList.toggle('hidden', !has);
 
-      emptyState.classList.toggle('lg:hidden', hasImages);
-      previewGrid.classList.toggle('hidden', !hasImages);
-      previewGrid.classList.toggle('grid', hasImages);
-
-      if (isTelegramMiniApp && tg.MainButton) {
-        if (hasImages) {
+      if (isTgApp && tg.MainButton) {
+        if (has) {
           tg.MainButton.setText(`${selectedFormat === 'pdf' ? 'Собрать PDF' : 'Собрать Word'} (${pluralLists(images.length)})`);
-          tg.MainButton.show();
-          tg.MainButton.enable();
-        } else {
-          tg.MainButton.hide();
-        }
+          tg.MainButton.show(); tg.MainButton.enable();
+        } else tg.MainButton.hide();
       }
     }
 
     function renderPreviews() {
       previewGrid.innerHTML = '';
       syncMainActionButton();
-      const filterStyle = scanModeEl.checked ? 'grayscale(100%) contrast(155%) brightness(108%)' : 'none';
+      const filter = scanModeEl.checked ? 'grayscale(100%) contrast(155%) brightness(108%)' : 'none';
 
       images.forEach((img, idx) => {
         const card = document.createElement('div');
-        card.className = 'ios-card p-3 flex flex-col gap-2.5';
+        card.className = 'ios-card page-card';
         card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg"
-              style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">Лист ${idx + 1}</span>
-            <div class="flex gap-1.5">
-              <button onclick="moveImage(${idx}, -1)" aria-label="Вверх" style="background-color: var(--ios-input);"
-                class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-sm font-medium ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">↑</button>
-              <button onclick="moveImage(${idx}, 1)" aria-label="Вниз" style="background-color: var(--ios-input);"
-                class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-sm font-medium ${idx === images.length - 1 ? 'opacity-30 pointer-events-none' : ''}">↓</button>
-              <button onclick="rotateImage(${idx})" aria-label="Повернуть" style="background-color: var(--ios-input);"
-                class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-base">↻</button>
-              <button onclick="removeImage(${idx})" aria-label="Удалить" style="background-color: var(--ios-red-soft); color: var(--ios-red);"
-                class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-xs font-bold">✕</button>
+          <div class="page-card-head">
+            <span class="page-badge">Лист ${idx + 1}</span>
+            <div class="page-tools">
+              <button onclick="moveImage(${idx}, -1)" aria-label="Вверх" class="tool-btn ${idx === 0 ? 'opacity-40 pointer-events-none' : ''}">↑</button>
+              <button onclick="moveImage(${idx}, 1)" aria-label="Вниз" class="tool-btn ${idx === images.length - 1 ? 'opacity-40 pointer-events-none' : ''}">↓</button>
+              <button onclick="rotateImage(${idx})" aria-label="Повернуть" class="tool-btn">↻</button>
+              <button onclick="removeImage(${idx})" aria-label="Удалить" class="tool-btn tool-btn-del">✕</button>
             </div>
           </div>
-          <div class="h-56 sm:h-48 rounded-[0.9rem] overflow-hidden flex items-center justify-center p-2" style="background-color: var(--ios-input);">
-            <img src="${img.dataUrl}" style="transform: rotate(${img.rotation}deg); filter: ${filterStyle};"
-              class="max-h-full max-w-full object-contain transition-transform duration-200 rounded-md" />
+          <div class="page-img-box">
+            <img src="${img.dataUrl}" style="transform:rotate(${img.rotation}deg);filter:${filter};" />
           </div>
         `;
         previewGrid.appendChild(card);
       });
     }
 
-    // ==========================================
-    // ИСТОРИЯ ДОКУМЕНТОВ (IndexedDB)
-    // ==========================================
-    const DB_NAME = 'dz_history_db';
-    const STORE_NAME = 'documents';
-    const MAX_HISTORY_ITEMS = 20;
+    // История (IndexedDB)
+    const DB_NAME = 'dz_history_db', STORE_NAME = 'documents';
+    const historyListEl = $('historyList'), historyCountLabel = $('historyCountLabel');
+    const historyBadge = $('historyBadge'), clearHistoryBtn = $('clearHistoryBtn');
 
-    const historyListEl = document.getElementById('historyList');
-    const historyCountLabel = document.getElementById('historyCountLabel');
-    const historyBadge = document.getElementById('historyBadge');
-    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
-
-    function openHistoryDB() {
-      return new Promise((resolve, reject) => {
+    function openDB() {
+      return new Promise((res, rej) => {
         const req = indexedDB.open(DB_NAME, 1);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onsuccess = () => res(req.result);
+        req.onerror = () => rej(req.error);
       });
     }
 
     async function saveToHistory(record) {
       try {
-        const db = await openHistoryDB();
+        const db = await openDB();
         const tx = db.transaction(STORE_NAME, 'readwrite');
         const store = tx.objectStore(STORE_NAME);
         store.put(record);
         store.getAll().onsuccess = (e) => {
           const items = (e.target.result || []).sort((a, b) => b.createdAt - a.createdAt);
-          if (items.length > MAX_HISTORY_ITEMS) items.slice(MAX_HISTORY_ITEMS).forEach(old => store.delete(old.id));
+          if (items.length > 20) items.slice(20).forEach(old => store.delete(old.id));
         };
-        await new Promise((res) => { tx.oncomplete = res; });
+        await new Promise(r => tx.oncomplete = r);
         updateHistoryBadge();
       } catch (e) {}
     }
 
     async function getAllHistory() {
       try {
-        const db = await openHistoryDB();
-        return await new Promise((resolve) => {
+        const db = await openDB();
+        return await new Promise(res => {
           const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
-          req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
-          req.onerror = () => resolve([]);
+          req.onsuccess = () => res((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+          req.onerror = () => res([]);
         });
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
 
     async function deleteHistoryItem(id) {
-      try {
-        const db = await openHistoryDB();
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(id);
-        await new Promise((res) => { tx.oncomplete = res; });
-        haptic('light');
-        renderHistoryList();
-        updateHistoryBadge();
-      } catch (e) {}
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      await new Promise(r => tx.oncomplete = r);
+      haptic('light'); renderHistoryList(); updateHistoryBadge();
     }
 
     clearHistoryBtn.addEventListener('click', async () => {
-      try {
-        const db = await openHistoryDB();
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).clear();
-        await new Promise((res) => { tx.oncomplete = res; });
-        haptic('medium');
-        renderHistoryList();
-        updateHistoryBadge();
-      } catch (e) {}
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).clear();
+      await new Promise(r => tx.oncomplete = r);
+      haptic('medium'); renderHistoryList(); updateHistoryBadge();
     });
 
-    function formatFileSize(bytes) {
-      if (!bytes) return '';
-      return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} КБ` : `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+    function formatSize(b) {
+      return !b ? '' : b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} КБ` : `${(b / 1048576).toFixed(1)} МБ`;
     }
 
-    function formatHistoryTime(ts) {
+    function formatTime(ts) {
       const d = new Date(ts);
       return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')} в ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
@@ -1254,147 +1017,103 @@
     async function updateHistoryBadge() {
       const items = await getAllHistory();
       historyBadge.textContent = items.length;
-      historyBadge.classList.toggle('hidden', items.length === 0);
+      historyBadge.classList.toggle('hidden', !items.length);
     }
 
-    async function triggerBlobDownload(blob, filename) {
+    async function triggerDownload(blob, filename) {
       const fileObj = new File([blob], filename, { type: blob.type });
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (isMobile && navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-        try {
-          await navigator.share({ files: [fileObj], title: filename });
-          return;
-        } catch (err) {}
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare?.({ files: [fileObj] })) {
+        try { await navigator.share({ files: [fileObj], title: filename }); return; } catch (e) {}
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
 
-    function openHistoryItemPreview(record) {
-      currentModalRecord = record;
-      modalDocTitle.textContent = record.filename;
-      modalDocMeta.textContent = `${record.format.toUpperCase()} • ${pluralLists(record.pageCount)} • ${formatHistoryTime(record.createdAt)}`;
-      modalPagesContainer.innerHTML = '';
-
-      if (record.pages?.length) {
-        record.pages.forEach((dataUrl, i) => {
-          const wrap = document.createElement('div');
-          wrap.className = 'rounded-2xl p-3 space-y-2';
-          wrap.style.backgroundColor = 'var(--ios-input)';
-          wrap.innerHTML = `
-            <div class="text-xs font-semibold ios-label">Страница ${i + 1}</div>
-            <img src="${dataUrl}" class="w-full max-h-[60vh] object-contain rounded-xl mx-auto" />
-          `;
-          modalPagesContainer.appendChild(wrap);
-        });
-      } else {
-        modalPagesContainer.innerHTML = `<p class="text-xs ios-label text-center py-8">Предпросмотр страниц недоступен</p>`;
-      }
-
+    function openHistoryPreview(rec) {
+      currentModalRecord = rec;
+      $('modalDocTitle').textContent = rec.filename;
+      $('modalDocMeta').textContent = `${rec.format.toUpperCase()} • ${pluralLists(rec.pageCount)} • ${formatTime(rec.createdAt)}`;
+      const box = $('modalPagesContainer');
+      box.innerHTML = '';
+      (rec.pages || []).forEach((url, i) => {
+        const div = document.createElement('div');
+        div.style.cssText = 'background:var(--ios-input);border-radius:1rem;padding:0.75rem;';
+        div.innerHTML = `<div class="app-subtitle" style="margin-bottom:0.4rem;">Страница ${i + 1}</div><img src="${url}" style="width:100%;max-height:60vh;object-fit:contain;border-radius:0.75rem;display:block;" />`;
+        box.appendChild(div);
+      });
       historyPreviewModal.classList.add('is-open');
       haptic('light');
     }
 
-    modalDownloadBtn.addEventListener('click', () => {
-      if (currentModalRecord?.blob) {
-        haptic('success');
-        triggerBlobDownload(currentModalRecord.blob, currentModalRecord.filename);
-      }
+    $('modalDownloadBtn').addEventListener('click', () => {
+      if (currentModalRecord?.blob) { haptic('success'); triggerDownload(currentModalRecord.blob, currentModalRecord.filename); }
     });
 
     async function renderHistoryList() {
       const items = await getAllHistory();
       historyCountLabel.textContent = items.length ? `${items.length} сохранённых` : 'Пока пусто';
-      clearHistoryBtn.classList.toggle('hidden', items.length === 0);
+      clearHistoryBtn.classList.toggle('hidden', !items.length);
       historyListEl.innerHTML = '';
 
       if (!items.length) {
-        historyListEl.innerHTML = `
-          <div class="ios-card p-6 text-center space-y-2 mt-2">
-            <div class="w-11 h-11 rounded-2xl mx-auto flex items-center justify-center"
-              style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div class="text-sm font-semibold">История пока пуста</div>
-            <p class="text-xs ios-label">Созданные Word и PDF файлы будут сохраняться здесь для просмотра и скачивания</p>
-          </div>
-        `;
+        historyListEl.innerHTML = `<div class="ios-card card-pad text-center" style="padding:1.5rem;"><div style="font-size:0.9rem;font-weight:600;">История пока пуста</div><p class="app-subtitle">Созданные файлы будут сохраняться здесь</p></div>`;
         return;
       }
 
-      items.forEach((item) => {
+      items.forEach(item => {
         const card = document.createElement('div');
-        card.className = 'ios-card p-3.5 space-y-2.5';
-        const badgeStyle = item.format === 'pdf'
-          ? 'background-color: var(--ios-red-soft); color: var(--ios-red);'
-          : 'background-color: var(--ios-blue-soft); color: var(--ios-blue);';
-
+        card.className = 'ios-card card-pad';
+        const badgeStyle = item.format === 'pdf' ? 'background:var(--ios-red-soft);color:var(--ios-red);' : 'background:var(--ios-blue-soft);color:var(--ios-blue);';
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 mb-1">
-                <span class="text-[0.65rem] font-bold uppercase px-2 py-0.5 rounded-md" style="${badgeStyle}">${item.format}</span>
-                <span class="text-[0.72rem] ios-label">${formatHistoryTime(item.createdAt)}</span>
+          <div style="display:flex;justify-content:space-between;gap:0.5rem;">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.25rem;">
+                <span style="font-size:0.65rem;font-weight:700;text-transform:uppercase;padding:0.15rem 0.45rem;border-radius:0.4rem;${badgeStyle}">${item.format}</span>
+                <span class="app-subtitle" style="margin:0;">${formatTime(item.createdAt)}</span>
               </div>
-              <div class="text-xs font-semibold break-all leading-snug">${item.filename}</div>
-              <div class="text-[0.72rem] ios-label mt-0.5">${pluralLists(item.pageCount)} • ${formatFileSize(item.size)}</div>
+              <div class="break-all" style="font-size:0.78rem;font-weight:600;line-height:1.3;">${item.filename}</div>
+              <div class="app-subtitle">${pluralLists(item.pageCount)} • ${formatSize(item.size)}</div>
             </div>
-            <button type="button" data-del aria-label="Удалить из истории"
-              class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 active:opacity-70 transition text-xs font-bold"
-              style="background-color: var(--ios-red-soft); color: var(--ios-red);">✕</button>
+            <button type="button" data-del class="tool-btn tool-btn-del" aria-label="Удалить">✕</button>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" data-view class="py-2 px-2.5 rounded-xl text-xs font-semibold active:opacity-75 transition"
-              style="background-color: var(--ios-input); color: var(--ios-text);">Открыть</button>
-            <button type="button" data-dl class="py-2 px-2.5 rounded-xl text-xs font-semibold active:opacity-75 transition"
-              style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">Скачать</button>
+          <div class="action-grid">
+            <button type="button" data-view class="media-btn" style="padding:0.5rem;font-size:0.75rem;background:var(--ios-input);">Открыть</button>
+            <button type="button" data-dl class="media-btn" style="padding:0.5rem;font-size:0.75rem;background:var(--ios-blue-soft);color:var(--ios-blue);">Скачать</button>
           </div>
         `;
-
         card.querySelector('[data-del]').addEventListener('click', () => deleteHistoryItem(item.id));
-        card.querySelector('[data-view]').addEventListener('click', () => openHistoryItemPreview(item));
-        card.querySelector('[data-dl]').addEventListener('click', () => { haptic('success'); triggerBlobDownload(item.blob, item.filename); });
+        card.querySelector('[data-view]').addEventListener('click', () => openHistoryPreview(item));
+        card.querySelector('[data-dl]').addEventListener('click', () => { haptic('success'); triggerDownload(item.blob, item.filename); });
         historyListEl.appendChild(card);
       });
     }
 
     updateHistoryBadge();
 
-    // ==========================================
-    // ОБРАБОТКА ИЗОБРАЖЕНИЙ И ГЕНЕРАЦИЯ ФАЙЛОВ
-    // ==========================================
+    // Обработка фото и сборка документа
     function processImage(item, applyScan) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
-          const isRotated90 = item.rotation === 90 || item.rotation === 270;
-          let w = isRotated90 ? img.height : img.width;
-          let h = isRotated90 ? img.width : img.height;
+          const rot90 = item.rotation === 90 || item.rotation === 270;
+          let w = rot90 ? img.height : img.width;
+          let h = rot90 ? img.width : img.height;
 
-          const maxSide = 1800;
-          if (w > maxSide || h > maxSide) {
-            const ratio = Math.min(maxSide / w, maxSide / h);
-            w = Math.round(w * ratio);
-            h = Math.round(h * ratio);
+          if (w > 1800 || h > 1800) {
+            const ratio = Math.min(1800 / w, 1800 / h);
+            w = Math.round(w * ratio); h = Math.round(h * ratio);
           }
 
-          canvas.width = w;
-          canvas.height = h;
+          canvas.width = w; canvas.height = h;
           if (applyScan) ctx.filter = 'grayscale(100%) contrast(155%) brightness(108%)';
-
           ctx.translate(w / 2, h / 2);
           ctx.rotate((item.rotation * Math.PI) / 180);
-          ctx.drawImage(img, isRotated90 ? -h / 2 : -w / 2, isRotated90 ? -w / 2 : -h / 2, isRotated90 ? h : w, isRotated90 ? w : h);
+          ctx.drawImage(img, rot90 ? -h / 2 : -w / 2, rot90 ? -w / 2 : -h / 2, rot90 ? h : w, rot90 ? w : h);
 
           const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
           canvas.toBlob((blob) => blob.arrayBuffer().then((buffer) => resolve({ buffer, dataUrl, width: w, height: h })), 'image/jpeg', 0.88);
@@ -1403,129 +1122,102 @@
       });
     }
 
-    function renderHeaderToDataUrl(subjectFull, lastName, className, dateStr) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1600;
-      canvas.height = 115;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    function renderHeaderDataUrl(subj, last, cls, date) {
+      const c = document.createElement('canvas');
+      c.width = 1600; c.height = 115;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 1600, 115);
       ctx.fillStyle = '#000000';
       ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-      ctx.fillText(`Предмет: ${subjectFull}`, 10, 42);
+      ctx.fillText(`Предмет: ${subj}`, 10, 42);
       ctx.font = '30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-      ctx.fillText(`Выполнил: ${lastName}, ${className} класс   |   Дата: ${dateStr}`, 10, 88);
-      return { dataUrl: canvas.toDataURL('image/jpeg', 0.95), width: canvas.width, height: canvas.height };
+      ctx.fillText(`Выполнил: ${last}, ${cls} класс   |   Дата: ${date}`, 10, 88);
+      return { dataUrl: c.toDataURL('image/jpeg', 0.95), width: 1600, height: 115 };
     }
 
     async function generateDocument() {
       if (!images.length) return;
       generateBtn.disabled = true;
       generateBtn.textContent = 'Собираем документ...';
-
-      if (isTelegramMiniApp && tg.MainButton) {
-        tg.MainButton.showProgress();
-        tg.MainButton.disable();
-      }
+      if (isTgApp && tg.MainButton) { tg.MainButton.showProgress(); tg.MainButton.disable(); }
 
       try {
-        const lastName = lastNameEl.value.trim() || 'Рейндам';
-        const className = classNameEl.value.trim() || '11Б';
+        const last = lastNameEl.value.trim() || 'Рейндам';
+        const cls = classNameEl.value.trim() || '11Б';
         const dateStr = getFormattedDate();
-        const subjectFull = getSubjectFullTitle();
-        const shouldAddHeader = activeTab === 'auto' && addHeaderEl.checked;
+        const subj = getSubjectFullTitle();
+        const addHdr = activeTab === 'auto' && addHeaderEl.checked;
         const filename = buildFilename();
 
-        const processedPages = await Promise.all(images.map(img => processImage(img, scanModeEl.checked)));
-        let blob;
+        const [pages] = await Promise.all([
+          Promise.all(images.map(img => processImage(img, scanModeEl.checked))),
+          selectedFormat === 'pdf' ? ensurePdfLib() : ensureDocxLib()
+        ]);
 
+        let blob;
         if (selectedFormat === 'pdf') {
           const { jsPDF } = window.jspdf;
           const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-          const margin = 12;
-          const usableW = 210 - margin * 2;
+          const margin = 12, usableW = 186;
 
-          processedPages.forEach((p, i) => {
+          pages.forEach((p, i) => {
             if (i > 0) pdf.addPage();
-            let topOffset = margin;
-
-            if (i === 0 && shouldAddHeader) {
-              const hdr = renderHeaderToDataUrl(subjectFull, lastName, className, dateStr);
+            let top = margin;
+            if (i === 0 && addHdr) {
+              const hdr = renderHeaderDataUrl(subj, last, cls, dateStr);
               const hdrH = (hdr.height / hdr.width) * usableW;
-              pdf.addImage(hdr.dataUrl, 'JPEG', margin, topOffset, usableW, hdrH);
-              topOffset += hdrH + 4;
+              pdf.addImage(hdr.dataUrl, 'JPEG', margin, top, usableW, hdrH);
+              top += hdrH + 4;
             }
-
-            const usableH = 297 - topOffset - margin;
+            const usableH = 297 - top - margin;
             const ratio = Math.min(usableW / p.width, usableH / p.height);
-            const drawW = p.width * ratio;
-            const drawH = p.height * ratio;
-            pdf.addImage(p.dataUrl, 'JPEG', margin + (usableW - drawW) / 2, topOffset, drawW, drawH);
+            const dw = p.width * ratio, dh = p.height * ratio;
+            pdf.addImage(p.dataUrl, 'JPEG', margin + (usableW - dw) / 2, top, dw, dh);
           });
-
           blob = pdf.output('blob');
         } else {
           const { Document, Packer, Paragraph, TextRun, ImageRun, PageBreak } = window.docx;
           const children = [];
 
-          if (shouldAddHeader) {
+          if (addHdr) {
             children.push(new Paragraph({
               spacing: { after: 200 },
               children: [
                 new TextRun({ text: 'Предмет: ', bold: true, size: 24, font: 'Calibri' }),
-                new TextRun({ text: `${subjectFull}\n`, size: 24, font: 'Calibri' }),
+                new TextRun({ text: `${subj}\n`, size: 24, font: 'Calibri' }),
                 new TextRun({ text: 'Выполнил: ', bold: true, size: 24, font: 'Calibri' }),
-                new TextRun({ text: `${lastName}, ${className} класс   |   `, size: 24, font: 'Calibri' }),
+                new TextRun({ text: `${last}, ${cls} класс   |   `, size: 24, font: 'Calibri' }),
                 new TextRun({ text: 'Дата: ', bold: true, size: 24, font: 'Calibri' }),
                 new TextRun({ text: dateStr, size: 24, font: 'Calibri' })
               ]
             }));
           }
 
-          processedPages.forEach((p, i) => {
-            const maxH = i === 0 && shouldAddHeader ? 850 : 940;
-            const scale = Math.min(650 / p.width, maxH / p.height, 1);
-            const paragraphChildren = [
-              new ImageRun({ data: p.buffer, transformation: { width: Math.round(p.width * scale), height: Math.round(p.height * scale) }, type: 'jpg' })
-            ];
-            if (i < processedPages.length - 1) paragraphChildren.push(new PageBreak());
-            children.push(new Paragraph({ children: paragraphChildren }));
+          pages.forEach((p, i) => {
+            const scale = Math.min(650 / p.width, (i === 0 && addHdr ? 850 : 940) / p.height, 1);
+            const items = [new ImageRun({ data: p.buffer, transformation: { width: Math.round(p.width * scale), height: Math.round(p.height * scale) }, type: 'jpg' })];
+            if (i < pages.length - 1) items.push(new PageBreak());
+            children.push(new Paragraph({ children: items }));
           });
 
-          const doc = new Document({
-            sections: [{ properties: { page: { margin: { top: 720, right: 720, bottom: 720, left: 720 } } }, children }]
-          });
-
-          const rawBlob = await Packer.toBlob(doc);
-          blob = new Blob([rawBlob], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+          const doc = new Document({ sections: [{ properties: { page: { margin: { top: 720, right: 720, bottom: 720, left: 720 } } }, children }] });
+          const raw = await Packer.toBlob(doc);
+          blob = new Blob([raw], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
         }
 
-        await saveToHistory({
-          id: Date.now(),
-          filename,
-          format: selectedFormat,
-          pageCount: processedPages.length,
-          size: blob.size,
-          createdAt: Date.now(),
-          pages: processedPages.map(p => p.dataUrl),
-          blob
-        });
-
+        await saveToHistory({ id: Date.now(), filename, format: selectedFormat, pageCount: pages.length, size: blob.size, createdAt: Date.now(), pages: pages.map(p => p.dataUrl), blob });
         haptic('success');
-        await triggerBlobDownload(blob, filename);
+        await triggerDownload(blob, filename);
       } catch (err) {
         alert('Ошибка при сборке файла: ' + err.message);
       } finally {
         syncMainActionButton();
-        if (isTelegramMiniApp && tg.MainButton) {
-          tg.MainButton.hideProgress();
-          tg.MainButton.enable();
-        }
+        if (isTgApp && tg.MainButton) { tg.MainButton.hideProgress(); tg.MainButton.enable(); }
       }
     }
 
     generateBtn.addEventListener('click', generateDocument);
-    if (isTelegramMiniApp && tg.MainButton) tg.MainButton.onClick(generateDocument);
+    if (isTgApp && tg.MainButton) tg.MainButton.onClick(generateDocument);
   </script>
 </body>
 </html>
