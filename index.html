@@ -102,6 +102,7 @@
               <option value="Алгебра">Алгебра</option>
               <option value="Геометрия">Геометрия</option>
               <option value="ВиС">Вероятность и статистика (ВиС)</option>
+              <option value="ЭК">ЭК ЕГЭ Математика (ЭК)</option>
               <option value="Русский_язык">Русский язык</option>
               <option value="Химия">Химия</option>
               <option value="Биология">Биология</option>
@@ -342,6 +343,9 @@
       }
       if (subjectSelectEl.value === 'ВиС') {
         return 'Вероятность и статистика';
+      }
+      if (subjectSelectEl.value === 'ЭК') {
+        return 'ЭК';
       }
       return subjectSelectEl.value.replace(/_/g, ' ');
     }
