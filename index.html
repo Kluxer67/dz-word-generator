@@ -7,26 +7,18 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ДЗ в Word" />
-  <title>ДЗ в Word — Мини-приложение</title>
+  <title>ДЗ в Word / PDF — Мини-приложение</title>
 
-  <!-- Мгновенная инициализация темы ДО отрисовки страницы (убирает белую вспышку) -->
   <script>
     (function () {
       try {
         var saved = localStorage.getItem('dz_theme');
         var tgTheme = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp.colorScheme : null;
         var sysLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-        var theme = (saved === 'light' || saved === 'dark')
-          ? saved
-          : (tgTheme || (sysLight ? 'light' : 'dark'));
-
-        if (theme === 'dark') {
-          document.documentElement.classList.add('dark');
-          document.documentElement.style.backgroundColor = '#000000';
-        } else {
-          document.documentElement.classList.remove('dark');
-          document.documentElement.style.backgroundColor = '#F2F2F7';
-        }
+        var theme = (saved === 'light' || saved === 'dark') ? saved : (tgTheme || (sysLight ? 'light' : 'dark'));
+        var isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.style.backgroundColor = isDark ? '#000000' : '#F2F2F7';
       } catch (e) {
         document.documentElement.classList.add('dark');
         document.documentElement.style.backgroundColor = '#000000';
@@ -37,11 +29,11 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     :root {
       --ios-bg: #F2F2F7;
       --ios-card: #FFFFFF;
-      --ios-card-secondary: #E5E5EA;
       --ios-input: #F2F2F7;
       --ios-text: #000000;
       --ios-text-secondary: #8E8E93;
@@ -64,7 +56,6 @@
     html.dark {
       --ios-bg: #000000;
       --ios-card: #1C1C1E;
-      --ios-card-secondary: #2C2C2E;
       --ios-input: #2C2C2E;
       --ios-text: #FFFFFF;
       --ios-text-secondary: #8E8E93;
@@ -83,19 +74,9 @@
       --ios-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    /* Увеличение всего интерфейса на 10% */
-    html {
-      font-size: 110%;
-    }
-
-    html, body {
-      background-color: var(--ios-bg);
-      color: var(--ios-text);
-    }
+    * { box-sizing: border-box; }
+    html { font-size: 110%; }
+    html, body { background-color: var(--ios-bg); color: var(--ios-text); }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -108,9 +89,7 @@
     }
 
     @media (min-width: 1024px) {
-      body {
-        padding-bottom: 2.5rem;
-      }
+      body { padding-bottom: 2.5rem; }
     }
 
     body.theme-ready,
@@ -119,11 +98,8 @@
       transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
     }
 
-    body.is-tg-app {
-      padding-bottom: calc(24px + env(safe-area-inset-bottom));
-    }
+    body.is-tg-app { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 
-    /* Фоновые световые пятна для преломления жидкого стекла */
     .liquid-ambient {
       position: fixed;
       inset: 0;
@@ -180,30 +156,14 @@
       font-size: 1rem !important;
     }
 
-    .ios-input:focus {
-      outline: none;
-      border-color: var(--ios-blue);
-    }
+    .ios-input:focus { outline: none; border-color: var(--ios-blue); }
+    .ios-separator { border-color: var(--ios-separator); }
+    .ios-label { color: var(--ios-text-secondary); }
 
-    .ios-separator {
-      border-color: var(--ios-separator);
-    }
+    .gear-icon { transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .gear-btn.is-open .gear-icon { transform: rotate(90deg); }
 
-    .ios-label {
-      color: var(--ios-text-secondary);
-    }
-
-    /* Вращение шестерёнки */
-    .gear-icon {
-      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .gear-btn.is-open .gear-icon {
-      transform: rotate(90deg);
-    }
-
-    /* Боковая панель настроек (Side Drawer) */
-    .settings-backdrop {
+    .drawer-backdrop {
       position: fixed;
       inset: 0;
       background-color: rgba(0, 0, 0, 0.38);
@@ -215,17 +175,14 @@
       z-index: 60;
     }
 
-    .settings-backdrop.is-open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
 
-    .settings-drawer {
+    .side-drawer {
       position: fixed;
       top: 0;
       right: 0;
       bottom: 0;
-      width: min(22rem, 88vw);
+      width: min(23.5rem, 90vw);
       background-color: var(--ios-drawer-bg);
       backdrop-filter: saturate(190%) blur(24px);
       -webkit-backdrop-filter: saturate(190%) blur(24px);
@@ -240,11 +197,26 @@
       flex-direction: column;
     }
 
-    .settings-drawer.is-open {
-      transform: translateX(0);
+    .side-drawer.is-open { transform: translateX(0); }
+
+    .preview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background-color: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
     }
 
-    /* iOS Segmented Control */
+    .preview-modal.is-open { opacity: 1; pointer-events: auto; }
+
     .ios-segmented {
       position: relative;
       display: grid;
@@ -269,11 +241,11 @@
     }
 
     .ios-segmented[data-active="manual"] .ios-segmented-thumb,
-    .ios-segmented[data-active="dark"] .ios-segmented-thumb {
+    .ios-segmented[data-active="dark"] .ios-segmented-thumb,
+    .ios-segmented[data-active="pdf"] .ios-segmented-thumb {
       transform: translateX(100%);
     }
 
-    /* Liquid Glass на верхних переключалках */
     body.liquid-glass-on .ios-segmented {
       background: rgba(120, 120, 128, calc(0.10 + var(--glass-intensity) * 0.14));
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, calc(0.06 + var(--glass-intensity) * 0.12));
@@ -305,7 +277,6 @@
         0 4px 14px rgba(0, 0, 0, calc(0.25 + var(--glass-intensity) * 0.25));
     }
 
-    /* iOS Toggle Switch */
     .ios-switch {
       position: relative;
       display: inline-block;
@@ -314,11 +285,7 @@
       flex-shrink: 0;
     }
 
-    .ios-switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
+    .ios-switch input { opacity: 0; width: 0; height: 0; }
 
     .ios-slider {
       position: absolute;
@@ -342,15 +309,9 @@
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
     }
 
-    .ios-switch input:checked + .ios-slider {
-      background-color: var(--ios-green);
-    }
+    .ios-switch input:checked + .ios-slider { background-color: var(--ios-green); }
+    .ios-switch input:checked + .ios-slider:before { transform: translateX(1.2rem); }
 
-    .ios-switch input:checked + .ios-slider:before {
-      transform: translateX(1.2rem);
-    }
-
-    /* Liquid Glass на тумблерах */
     body.liquid-glass-on .ios-slider {
       box-shadow: inset 0 1px 3px rgba(0, 0, 0, calc(0.10 + var(--glass-intensity) * 0.20));
     }
@@ -376,7 +337,6 @@
         0 3px 8px rgba(0, 0, 0, calc(0.18 + var(--glass-intensity) * 0.14));
     }
 
-    /* Кнопка Создать Word */
     .ios-primary-btn {
       background-color: var(--ios-blue);
       color: #FFFFFF;
@@ -398,7 +358,6 @@
         0 8px 24px rgba(var(--ios-blue-rgb), calc(0.22 + var(--glass-intensity) * 0.28));
     }
 
-    /* Ползунок интенсивности */
     input[type="range"].ios-range {
       -webkit-appearance: none;
       appearance: none;
@@ -421,9 +380,7 @@
       transition: transform 0.15s ease;
     }
 
-    input[type="range"].ios-range::-webkit-slider-thumb:active {
-      transform: scale(1.12);
-    }
+    input[type="range"].ios-range::-webkit-slider-thumb:active { transform: scale(1.12); }
 
     .drop-active {
       border-color: var(--ios-blue) !important;
@@ -432,17 +389,40 @@
   </style>
 </head>
 <body class="min-h-screen px-4 pt-4 md:px-6 lg:px-8 lg:pt-6">
-  <!-- Фоновые блики для эффекта стекла -->
   <div class="liquid-ambient" aria-hidden="true">
     <div class="liquid-blob-1"></div>
     <div class="liquid-blob-2"></div>
   </div>
 
-  <!-- Затемнение фона при открытой боковой панели -->
-  <div id="settingsBackdrop" class="settings-backdrop"></div>
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
 
-  <!-- Боковая выезжающая панель настроек -->
-  <aside id="settingsDrawer" class="settings-drawer px-4" aria-label="Настройки">
+  <!-- Боковая панель: ИСТОРИЯ -->
+  <aside id="historyDrawer" class="side-drawer px-4" aria-label="История создания">
+    <div class="flex items-center justify-between pb-3.5 border-b ios-separator">
+      <div>
+        <span class="text-lg font-bold tracking-tight">История</span>
+        <p id="historyCountLabel" class="text-xs ios-label">Пока пусто</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="clearHistoryBtn" type="button"
+          class="hidden text-xs font-semibold px-2.5 py-1.5 rounded-lg active:opacity-70 transition"
+          style="background-color: var(--ios-red-soft); color: var(--ios-red);">
+          Очистить всё
+        </button>
+        <button id="closeHistoryBtn" type="button" aria-label="Закрыть историю"
+          class="w-8 h-8 rounded-full flex items-center justify-center active:opacity-70 transition"
+          style="background-color: var(--ios-input); color: var(--ios-text-secondary);">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="historyList" class="mt-4 space-y-3 overflow-y-auto pr-0.5 flex-1"></div>
+  </aside>
+
+  <!-- Боковая панель: НАСТРОЙКИ -->
+  <aside id="settingsDrawer" class="side-drawer px-4" aria-label="Настройки">
     <div class="flex items-center justify-between pb-3.5 border-b ios-separator">
       <span class="text-lg font-bold tracking-tight">Настройки</span>
       <button id="closeSettingsBtn" type="button" aria-label="Закрыть настройки"
@@ -455,7 +435,6 @@
     </div>
 
     <div class="mt-4 space-y-4 overflow-y-auto pr-0.5">
-      <!-- 1. Настройки темы -->
       <div class="ios-card p-3.5 space-y-2.5">
         <div class="text-[0.68rem] font-semibold uppercase tracking-wider ios-label px-0.5">Тема оформления</div>
         <div id="themeSegmented" class="ios-segmented" data-active="dark">
@@ -478,7 +457,6 @@
         </div>
       </div>
 
-      <!-- 2. Настройка жидкого стекла -->
       <div class="ios-card p-3.5 space-y-3">
         <div class="flex items-center justify-between">
           <div>
@@ -500,7 +478,6 @@
         </div>
       </div>
 
-      <!-- 3. Дополнительные параметры (Скан тетради и Шапка) -->
       <div class="ios-card p-3.5 space-y-2.5">
         <div class="text-[0.68rem] font-semibold uppercase tracking-wider ios-label px-0.5">Дополнительные параметры</div>
         <div class="divide-y ios-separator">
@@ -530,33 +507,67 @@
     </div>
   </aside>
 
-  <!-- Основной контейнер с двумя равными столбцами -->
-  <div class="relative z-10 max-w-[1440px] mx-auto">
+  <!-- Модальное окно повторного просмотра документа -->
+  <div id="historyPreviewModal" class="preview-modal" role="dialog" aria-modal="true">
+    <div class="ios-card w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden border ios-separator">
+      <div class="flex items-center justify-between gap-3 p-4 border-b ios-separator">
+        <div class="min-w-0">
+          <h3 id="modalDocTitle" class="text-base font-bold truncate">Документ</h3>
+          <p id="modalDocMeta" class="text-xs ios-label mt-0.5"></p>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="Закрыть просмотр"
+          class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 active:opacity-70 transition"
+          style="background-color: var(--ios-input); color: var(--ios-text-secondary);">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
 
-    <!-- Общая верхняя шапка -->
+      <div id="modalPagesContainer" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+
+      <div class="p-4 border-t ios-separator flex items-center justify-end">
+        <button id="modalDownloadBtn" type="button"
+          class="ios-primary-btn w-full sm:w-auto py-2.5 px-5 rounded-xl font-semibold text-sm active:scale-[0.98]">
+          Скачать файл заново
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Основной контейнер -->
+  <div class="relative z-10 max-w-[1440px] mx-auto">
     <header class="flex items-center justify-between gap-3 px-1 pb-4 lg:pb-5">
       <div>
         <h1 class="text-2xl lg:text-[1.85rem] font-bold tracking-tight leading-tight">Сборка ДЗ</h1>
         <p id="pageCounter" class="text-xs font-medium ios-label mt-0.5">0 листов выбрано</p>
       </div>
 
-      <button id="openSettingsBtn" type="button" aria-label="Открыть настройки"
-        class="gear-btn ios-card px-3.5 h-10 rounded-full flex items-center gap-2 active:scale-95 transition">
-        <svg class="gear-icon w-5 h-5" style="color: var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <circle cx="12" cy="12" r="3" />
-        </svg>
-        <span class="hidden sm:inline text-xs font-semibold">Настройки</span>
-      </button>
+      <div class="flex items-center gap-2">
+        <button id="openHistoryBtn" type="button" aria-label="Открыть историю создания"
+          class="ios-card px-3.5 h-10 rounded-full flex items-center gap-2 active:scale-95 transition">
+          <svg class="w-5 h-5" style="color: var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="hidden sm:inline text-xs font-semibold">История</span>
+          <span id="historyBadge" class="hidden text-[0.68rem] font-bold px-1.5 py-0.5 rounded-full"
+            style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">0</span>
+        </button>
+
+        <button id="openSettingsBtn" type="button" aria-label="Открыть настройки"
+          class="gear-btn ios-card px-3.5 h-10 rounded-full flex items-center gap-2 active:scale-95 transition">
+          <svg class="gear-icon w-5 h-5" style="color: var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span class="hidden sm:inline text-xs font-semibold">Настройки</span>
+        </button>
+      </div>
     </header>
 
-    <!-- Два абсолютно равных столбца (50% / 50%) на больших экранах -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6 items-start">
-
-      <!-- ЛЕВЫЙ СТОЛБЕЦ: параметры документа + кнопка Создать Word -->
+      <!-- ЛЕВЫЙ СТОЛБЕЦ -->
       <div class="space-y-4 lg:sticky lg:top-6">
-
-        <!-- Плашка предпросмотра имени файла -->
         <div class="ios-card px-3.5 py-2.5 flex items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
@@ -577,32 +588,26 @@
           </button>
         </div>
 
-        <!-- Карточка параметров файла -->
         <div class="ios-card p-4 space-y-4">
           <div id="segmentedControl" class="ios-segmented" data-active="auto">
             <div class="ios-segmented-thumb"></div>
-            <button id="tabAutoBtn" type="button"
-              class="relative z-10 py-1.5 px-3 text-xs font-semibold transition-colors">
+            <button id="tabAutoBtn" type="button" class="relative z-10 py-1.5 px-3 text-xs font-semibold transition-colors">
               По шаблону (ДЗ)
             </button>
-            <button id="tabManualBtn" type="button"
-              class="relative z-10 py-1.5 px-3 text-xs font-semibold transition-colors">
+            <button id="tabManualBtn" type="button" class="relative z-10 py-1.5 px-3 text-xs font-semibold transition-colors">
               Своё название
             </button>
           </div>
 
-          <!-- Вкладка 1: По шаблону -->
           <div id="autoFieldsBlock" class="space-y-3">
             <div class="grid grid-cols-3 gap-2.5">
               <div class="col-span-2">
                 <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Фамилия</label>
-                <input id="lastName" type="text" placeholder="Рейндам" autocomplete="family-name"
-                  class="ios-input w-full px-3.5 py-2.5" />
+                <input id="lastName" type="text" placeholder="Рейндам" autocomplete="family-name" class="ios-input w-full px-3.5 py-2.5" />
               </div>
               <div>
                 <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Класс</label>
-                <input id="className" type="text" value="11Б"
-                  class="ios-input w-full px-3.5 py-2.5 text-center" />
+                <input id="className" type="text" value="11Б" class="ios-input w-full px-3.5 py-2.5 text-center" />
               </div>
             </div>
 
@@ -626,8 +631,7 @@
                   <option value="Информатика">Информатика</option>
                   <option value="custom">Свой вариант...</option>
                 </select>
-                <input id="customSubject" type="text" placeholder="Введи название предмета"
-                  class="hidden mt-2 ios-input w-full px-3.5 py-2.5" />
+                <input id="customSubject" type="text" placeholder="Введи название предмета" class="hidden mt-2 ios-input w-full px-3.5 py-2.5" />
               </div>
 
               <div>
@@ -637,15 +641,28 @@
             </div>
           </div>
 
-          <!-- Вкладка 2: Своё название -->
           <div id="manualFieldsBlock" class="hidden">
-            <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Название файла (без .docx)</label>
-            <input id="manualFilenameInput" type="text" placeholder="Например: Конспект_лекции_1"
-              class="ios-input w-full px-3.5 py-2.5" />
+            <label class="block text-[0.68rem] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Название файла (без расширения)</label>
+            <input id="manualFilenameInput" type="text" placeholder="Например: Конспект_лекции_1" class="ios-input w-full px-3.5 py-2.5" />
           </div>
         </div>
 
-        <!-- Кнопка Создать Word в левом столбце (на ПК встроена в левый столбец, на телефоне закреплена снизу) -->
+        <div class="ios-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-[0.68rem] font-semibold uppercase tracking-wider ios-label">Формат файла</span>
+            <span id="formatHint" class="text-xs font-medium ios-label">Microsoft Word (.docx)</span>
+          </div>
+          <div id="formatSegmented" class="ios-segmented" data-active="docx">
+            <div class="ios-segmented-thumb"></div>
+            <button id="formatDocxBtn" type="button" class="relative z-10 py-2 px-3 text-xs font-semibold transition-colors">
+              Word (.docx)
+            </button>
+            <button id="formatPdfBtn" type="button" class="relative z-10 py-2 px-3 text-xs font-semibold transition-colors">
+              PDF (.pdf)
+            </button>
+          </div>
+        </div>
+
         <div id="bottomBar"
           class="fixed bottom-0 left-0 right-0 z-40 px-4 pt-3 pb-[calc(14px+env(safe-area-inset-bottom))] ios-glass border-t ios-separator lg:static lg:p-0 lg:bg-transparent lg:backdrop-blur-none lg:border-t-0">
           <button id="generateBtn" type="button" disabled
@@ -653,13 +670,10 @@
             Создать Word (.docx)
           </button>
         </div>
-
       </div>
 
-      <!-- ПРАВЫЙ СТОЛБЕЦ: зона Камера / Галерея + загруженные листы -->
+      <!-- ПРАВЫЙ СТОЛБЕЦ -->
       <main class="space-y-4">
-
-        <!-- Зона добавления фотографий -->
         <div id="dropZone" class="ios-card border-2 border-dashed ios-separator p-4 transition">
           <input id="galleryInput" type="file" accept="image/*" multiple class="hidden" />
           <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
@@ -690,7 +704,6 @@
           </p>
         </div>
 
-        <!-- Пустое состояние для широкого экрана -->
         <div id="emptyState" class="hidden lg:flex ios-card border border-dashed ios-separator min-h-[260px] flex-col items-center justify-center text-center p-8">
           <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-3"
             style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
@@ -704,11 +717,8 @@
           </p>
         </div>
 
-        <!-- Сетка загруженных листов -->
         <div id="previewGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
-
       </main>
-
     </div>
   </div>
 
@@ -730,39 +740,76 @@
       }
     }
 
-    // Боковая панель настроек (Drawer) + вращение шестерёнки
+    // ==========================================
+    // БОКОВЫЕ ПАНЕЛИ И МОДАЛЬНОЕ ОКНО
+    // ==========================================
     const openSettingsBtn = document.getElementById('openSettingsBtn');
     const closeSettingsBtn = document.getElementById('closeSettingsBtn');
     const settingsDrawer = document.getElementById('settingsDrawer');
-    const settingsBackdrop = document.getElementById('settingsBackdrop');
+    const openHistoryBtn = document.getElementById('openHistoryBtn');
+    const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+    const historyDrawer = document.getElementById('historyDrawer');
+    const drawerBackdrop = document.getElementById('drawerBackdrop');
 
-    function openSettings() {
-      openSettingsBtn.classList.add('is-open');
-      settingsDrawer.classList.add('is-open');
-      settingsBackdrop.classList.add('is-open');
-      haptic('light');
-    }
-
-    function closeSettings() {
+    function closeAllDrawers() {
       openSettingsBtn.classList.remove('is-open');
       settingsDrawer.classList.remove('is-open');
-      settingsBackdrop.classList.remove('is-open');
-      haptic('light');
+      historyDrawer.classList.remove('is-open');
+      drawerBackdrop.classList.remove('is-open');
     }
 
     openSettingsBtn.addEventListener('click', () => {
-      if (settingsDrawer.classList.contains('is-open')) closeSettings();
-      else openSettings();
+      const wasOpen = settingsDrawer.classList.contains('is-open');
+      closeAllDrawers();
+      if (!wasOpen) {
+        openSettingsBtn.classList.add('is-open');
+        settingsDrawer.classList.add('is-open');
+        drawerBackdrop.classList.add('is-open');
+      }
+      haptic('light');
     });
-    closeSettingsBtn.addEventListener('click', closeSettings);
-    settingsBackdrop.addEventListener('click', closeSettings);
+
+    openHistoryBtn.addEventListener('click', () => {
+      const wasOpen = historyDrawer.classList.contains('is-open');
+      closeAllDrawers();
+      if (!wasOpen) {
+        historyDrawer.classList.add('is-open');
+        drawerBackdrop.classList.add('is-open');
+        renderHistoryList();
+      }
+      haptic('light');
+    });
+
+    [closeSettingsBtn, closeHistoryBtn, drawerBackdrop].forEach(el => {
+      el.addEventListener('click', () => { closeAllDrawers(); haptic('light'); });
+    });
+
+    const historyPreviewModal = document.getElementById('historyPreviewModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalDocTitle = document.getElementById('modalDocTitle');
+    const modalDocMeta = document.getElementById('modalDocMeta');
+    const modalPagesContainer = document.getElementById('modalPagesContainer');
+    const modalDownloadBtn = document.getElementById('modalDownloadBtn');
+    let currentModalRecord = null;
+
+    function closePreviewModal() {
+      historyPreviewModal.classList.remove('is-open');
+      currentModalRecord = null;
+    }
+
+    closeModalBtn.addEventListener('click', closePreviewModal);
+    historyPreviewModal.addEventListener('click', (e) => { if (e.target === historyPreviewModal) closePreviewModal(); });
+
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && settingsDrawer.classList.contains('is-open')) {
-        closeSettings();
+      if (e.key === 'Escape') {
+        if (historyPreviewModal.classList.contains('is-open')) closePreviewModal();
+        else if (settingsDrawer.classList.contains('is-open') || historyDrawer.classList.contains('is-open')) closeAllDrawers();
       }
     });
 
-    // Управление светлой и тёмной темой
+    // ==========================================
+    // ТЕМА И ЭФФЕКТ ЖИДКОГО СТЕКЛА
+    // ==========================================
     const themeSegmented = document.getElementById('themeSegmented');
     const themeLightBtn = document.getElementById('themeLightBtn');
     const themeDarkBtn = document.getElementById('themeDarkBtn');
@@ -777,13 +824,8 @@
       metaThemeColor.setAttribute('content', bgHex);
       themeSegmented.setAttribute('data-active', theme);
 
-      if (isDark) {
-        themeDarkBtn.style.color = 'var(--ios-text)';
-        themeLightBtn.style.color = 'var(--ios-text-secondary)';
-      } else {
-        themeLightBtn.style.color = 'var(--ios-text)';
-        themeDarkBtn.style.color = 'var(--ios-text-secondary)';
-      }
+      themeDarkBtn.style.color = isDark ? 'var(--ios-text)' : 'var(--ios-text-secondary)';
+      themeLightBtn.style.color = isDark ? 'var(--ios-text-secondary)' : 'var(--ios-text)';
 
       if (isTelegramMiniApp) {
         if (tg.setHeaderColor) tg.setHeaderColor(bgHex);
@@ -793,10 +835,7 @@
 
     let currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
     applyTheme(currentTheme);
-
-    requestAnimationFrame(() => {
-      document.body.classList.add('theme-ready');
-    });
+    requestAnimationFrame(() => document.body.classList.add('theme-ready'));
 
     themeLightBtn.addEventListener('click', () => {
       if (currentTheme !== 'light') {
@@ -816,7 +855,6 @@
       }
     });
 
-    // Управление эффектом жидкого стекла
     const liquidGlassToggle = document.getElementById('liquidGlassToggle');
     const liquidIntensityRow = document.getElementById('liquidIntensityRow');
     const liquidIntensitySlider = document.getElementById('liquidIntensitySlider');
@@ -829,39 +867,27 @@
       document.body.classList.toggle('liquid-glass-on', enabled);
       document.documentElement.style.setProperty('--glass-intensity', (intensity / 100).toFixed(2));
       liquidIntensityValue.textContent = `${intensity}%`;
-
-      if (enabled) {
-        liquidIntensityRow.classList.remove('opacity-40', 'pointer-events-none');
-      } else {
-        liquidIntensityRow.classList.add('opacity-40', 'pointer-events-none');
-      }
+      liquidIntensityRow.classList.toggle('opacity-40', !enabled);
+      liquidIntensityRow.classList.toggle('pointer-events-none', !enabled);
 
       localStorage.setItem('dz_liquidGlass', enabled);
       localStorage.setItem('dz_liquidIntensity', intensity);
     }
 
-    const savedGlass = localStorage.getItem('dz_liquidGlass');
-    if (savedGlass !== null) {
-      liquidGlassToggle.checked = savedGlass === 'true';
+    if (localStorage.getItem('dz_liquidGlass') !== null) {
+      liquidGlassToggle.checked = localStorage.getItem('dz_liquidGlass') === 'true';
     }
-    const savedIntensity = localStorage.getItem('dz_liquidIntensity');
-    if (savedIntensity !== null) {
-      liquidIntensitySlider.value = savedIntensity;
+    if (localStorage.getItem('dz_liquidIntensity') !== null) {
+      liquidIntensitySlider.value = localStorage.getItem('dz_liquidIntensity');
     }
     syncLiquidGlass();
 
-    liquidGlassToggle.addEventListener('change', () => {
-      syncLiquidGlass();
-      haptic('light');
-    });
-
-    liquidIntensitySlider.addEventListener('input', () => {
-      syncLiquidGlass();
-    });
+    liquidGlassToggle.addEventListener('change', () => { syncLiquidGlass(); haptic('light'); });
+    liquidIntensitySlider.addEventListener('input', syncLiquidGlass);
 
     // PWA Manifest
     const manifestData = {
-      name: 'Сборка ДЗ в Word',
+      name: 'Сборка ДЗ в Word / PDF',
       short_name: 'ДЗ в Word',
       start_url: '.',
       display: 'standalone',
@@ -878,7 +904,9 @@
     manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
     document.head.appendChild(manifestLink);
 
-    // Элементы основного экрана и дополнительных параметров
+    // ==========================================
+    // ФОРМА ПАРАМЕТРОВ И ФОРМАТ ФАЙЛА
+    // ==========================================
     const segmentedControl = document.getElementById('segmentedControl');
     const tabAutoBtn = document.getElementById('tabAutoBtn');
     const tabManualBtn = document.getElementById('tabManualBtn');
@@ -886,6 +914,11 @@
     const manualFieldsBlock = document.getElementById('manualFieldsBlock');
     const manualFilenameInput = document.getElementById('manualFilenameInput');
     const headerToggleRow = document.getElementById('headerToggleRow');
+
+    const formatSegmented = document.getElementById('formatSegmented');
+    const formatDocxBtn = document.getElementById('formatDocxBtn');
+    const formatPdfBtn = document.getElementById('formatPdfBtn');
+    const formatHint = document.getElementById('formatHint');
 
     const lastNameEl = document.getElementById('lastName');
     const classNameEl = document.getElementById('className');
@@ -908,21 +941,14 @@
 
     let images = [];
     let activeTab = localStorage.getItem('dz_activeTab') || 'auto';
+    let selectedFormat = localStorage.getItem('dz_format') === 'pdf' ? 'pdf' : 'docx';
 
-    // По умолчанию Скан тетради и Шапка выключены (если не включены ранее)
     scanModeEl.checked = localStorage.getItem('dz_scanMode') === 'true';
     addHeaderEl.checked = localStorage.getItem('dz_addHeader') === 'true';
-
-    addHeaderEl.addEventListener('change', () => {
-      localStorage.setItem('dz_addHeader', addHeaderEl.checked);
-      haptic('light');
-    });
+    addHeaderEl.addEventListener('change', () => { localStorage.setItem('dz_addHeader', addHeaderEl.checked); haptic('light'); });
 
     const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    dateInputEl.value = `${yyyy}-${mm}-${dd}`;
+    dateInputEl.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
     if (localStorage.getItem('dz_lastName')) {
       lastNameEl.value = localStorage.getItem('dz_lastName');
@@ -945,80 +971,69 @@
       }
     }
 
+    function switchFormat(fmt) {
+      selectedFormat = fmt;
+      localStorage.setItem('dz_format', fmt);
+      formatSegmented.setAttribute('data-active', fmt);
+      const isPdf = fmt === 'pdf';
+      formatPdfBtn.style.color = isPdf ? 'var(--ios-text)' : 'var(--ios-text-secondary)';
+      formatDocxBtn.style.color = isPdf ? 'var(--ios-text-secondary)' : 'var(--ios-text)';
+      formatHint.textContent = isPdf ? 'Документ PDF (.pdf)' : 'Microsoft Word (.docx)';
+      updateMeta();
+      syncMainActionButton();
+    }
+
+    formatDocxBtn.addEventListener('click', () => { if (selectedFormat !== 'docx') { haptic('light'); switchFormat('docx'); } });
+    formatPdfBtn.addEventListener('click', () => { if (selectedFormat !== 'pdf') { haptic('light'); switchFormat('pdf'); } });
+
     function switchTab(tab, focusInput = false) {
       activeTab = tab;
       localStorage.setItem('dz_activeTab', tab);
       segmentedControl.setAttribute('data-active', tab);
+      const isManual = tab === 'manual';
 
-      if (tab === 'manual') {
-        tabManualBtn.style.color = 'var(--ios-text)';
-        tabAutoBtn.style.color = 'var(--ios-text-secondary)';
-        autoFieldsBlock.classList.add('hidden');
-        manualFieldsBlock.classList.remove('hidden');
-        headerToggleRow.classList.add('opacity-40', 'pointer-events-none');
-        if (focusInput) manualFilenameInput.focus();
-      } else {
-        tabAutoBtn.style.color = 'var(--ios-text)';
-        tabManualBtn.style.color = 'var(--ios-text-secondary)';
-        autoFieldsBlock.classList.remove('hidden');
-        manualFieldsBlock.classList.add('hidden');
-        headerToggleRow.classList.remove('opacity-40', 'pointer-events-none');
-      }
+      tabManualBtn.style.color = isManual ? 'var(--ios-text)' : 'var(--ios-text-secondary)';
+      tabAutoBtn.style.color = isManual ? 'var(--ios-text-secondary)' : 'var(--ios-text)';
+      autoFieldsBlock.classList.toggle('hidden', isManual);
+      manualFieldsBlock.classList.toggle('hidden', !isManual);
+      headerToggleRow.classList.toggle('opacity-40', isManual);
+      headerToggleRow.classList.toggle('pointer-events-none', isManual);
+      if (isManual && focusInput) manualFilenameInput.focus();
 
       updateMeta();
     }
 
-    tabAutoBtn.addEventListener('click', () => {
-      if (activeTab !== 'auto') {
-        haptic('light');
-        switchTab('auto');
-      }
-    });
-
-    tabManualBtn.addEventListener('click', () => {
-      if (activeTab !== 'manual') {
-        haptic('light');
-        switchTab('manual', true);
-      }
-    });
+    tabAutoBtn.addEventListener('click', () => { if (activeTab !== 'auto') { haptic('light'); switchTab('auto'); } });
+    tabManualBtn.addEventListener('click', () => { if (activeTab !== 'manual') { haptic('light'); switchTab('manual', true); } });
 
     function getFormattedDate() {
       if (!dateInputEl.value) return 'Дата';
-      const [y, m, d] = dateInputEl.value.split('-');
+      const [, m, d] = dateInputEl.value.split('-');
       return `${d}.${m}`;
     }
 
     function getSubjectForFile() {
-      if (subjectSelectEl.value === 'custom') {
-        return (customSubjectEl.value.trim() || 'Предмет').replace(/\s+/g, '_');
-      }
-      return subjectSelectEl.value;
+      return subjectSelectEl.value === 'custom'
+        ? (customSubjectEl.value.trim() || 'Предмет').replace(/\s+/g, '_')
+        : subjectSelectEl.value;
     }
 
     function getSubjectFullTitle() {
-      if (subjectSelectEl.value === 'custom') {
-        return customSubjectEl.value.trim() || 'Предмет';
-      }
-      if (subjectSelectEl.value === 'ВиС') {
-        return 'Вероятность и статистика';
-      }
-      if (subjectSelectEl.value === 'ЭК') {
-        return 'ЭК';
-      }
+      if (subjectSelectEl.value === 'custom') return customSubjectEl.value.trim() || 'Предмет';
+      if (subjectSelectEl.value === 'ВиС') return 'Вероятность и статистика';
+      if (subjectSelectEl.value === 'ЭК') return 'ЭК';
       return subjectSelectEl.value.replace(/_/g, ' ');
     }
 
     function buildFilename() {
+      const ext = selectedFormat === 'pdf' ? 'pdf' : 'docx';
       if (activeTab === 'manual') {
-        let raw = manualFilenameInput.value.trim() || 'Документ';
-        raw = raw.replace(/\.docx$/i, '').replace(/[\\/:*?"<>|]/g, '_');
-        return `${raw}.docx`;
+        const raw = (manualFilenameInput.value.trim() || 'Документ').replace(/\.(docx|pdf)$/i, '').replace(/[\\/:*?"<>|]/g, '_');
+        return `${raw}.${ext}`;
       }
       const last = (lastNameEl.value.trim() || 'Фамилия').replace(/\s+/g, '_');
       const cls = (classNameEl.value.trim() || '11Б').replace(/\s+/g, '');
-      const dateStr = getFormattedDate();
-      const subj = getSubjectForFile();
-      return `${last}_${cls}_${dateStr}_${subj}.docx`;
+      return `${last}_${cls}_${getFormattedDate()}_${getSubjectForFile()}.${ext}`;
     }
 
     function updateMeta() {
@@ -1030,70 +1045,48 @@
     }
 
     subjectSelectEl.addEventListener('change', () => {
-      if (subjectSelectEl.value === 'custom') {
-        customSubjectEl.classList.remove('hidden');
-        customSubjectEl.focus();
-      } else {
-        customSubjectEl.classList.add('hidden');
-      }
+      const isCustom = subjectSelectEl.value === 'custom';
+      customSubjectEl.classList.toggle('hidden', !isCustom);
+      if (isCustom) customSubjectEl.focus();
       updateMeta();
     });
 
-    [lastNameEl, classNameEl, dateInputEl, customSubjectEl, manualFilenameInput].forEach(el => {
-      el.addEventListener('input', updateMeta);
-    });
+    [lastNameEl, classNameEl, dateInputEl, customSubjectEl, manualFilenameInput].forEach(el => el.addEventListener('input', updateMeta));
 
     copyNameBtn.addEventListener('click', () => {
       navigator.clipboard?.writeText(buildFilename());
       haptic('light');
-      const old = copyNameBtn.textContent;
       copyNameBtn.textContent = 'Готово';
-      setTimeout(() => copyNameBtn.textContent = old, 1200);
+      setTimeout(() => copyNameBtn.textContent = 'Копировать', 1200);
     });
 
     switchTab(activeTab);
+    switchFormat(selectedFormat);
 
+    // ==========================================
+    // ЗАГРУЗКА И ПРЕДПРОСМОТР СТРАНИЦ
+    // ==========================================
     cameraBtn.addEventListener('click', () => cameraInput.click());
     galleryBtn.addEventListener('click', () => galleryInput.click());
-
-    cameraInput.addEventListener('change', (e) => {
-      handleFiles(e.target.files);
-      cameraInput.value = '';
-    });
-
-    galleryInput.addEventListener('change', (e) => {
-      handleFiles(e.target.files);
-      galleryInput.value = '';
-    });
+    cameraInput.addEventListener('change', (e) => { handleFiles(e.target.files); cameraInput.value = ''; });
+    galleryInput.addEventListener('change', (e) => { handleFiles(e.target.files); galleryInput.value = ''; });
 
     function extractFilesFromDataTransfer(dt) {
-      const extracted = [];
-      if (dt?.files?.length > 0) {
-        for (const f of dt.files) extracted.push(f);
-      } else if (dt?.items?.length > 0) {
-        for (const item of dt.items) {
-          if (item.kind === 'file') {
-            const f = item.getAsFile();
-            if (f) extracted.push(f);
-          }
-        }
+      if (dt?.files?.length) return Array.from(dt.files);
+      if (dt?.items?.length) {
+        return Array.from(dt.items).filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean);
       }
-      return extracted;
+      return [];
     }
 
     function handleFiles(fileList) {
       let added = 0;
       Array.from(fileList).forEach(file => {
-        const isImg = file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(file.name);
-        if (!isImg) return;
+        if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|gif|bmp|heic)$/i.test(file.name)) return;
         added++;
         const reader = new FileReader();
         reader.onload = (e) => {
-          images.push({
-            id: Date.now() + Math.random(),
-            dataUrl: e.target.result,
-            rotation: 0
-          });
+          images.push({ id: Date.now() + Math.random(), dataUrl: e.target.result, rotation: 0 });
           renderPreviews();
         };
         reader.readAsDataURL(file);
@@ -1102,33 +1095,22 @@
     }
 
     let dragCounter = 0;
-    window.addEventListener('dragenter', (e) => {
-      e.preventDefault();
-      dragCounter++;
-      dropZone.classList.add('drop-active');
-    });
-    window.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'copy';
-    });
+    window.addEventListener('dragenter', (e) => { e.preventDefault(); dragCounter++; dropZone.classList.add('drop-active'); });
+    window.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
     window.addEventListener('dragleave', (e) => {
       e.preventDefault();
-      dragCounter--;
-      if (dragCounter <= 0) {
-        dragCounter = 0;
-        dropZone.classList.remove('drop-active');
-      }
+      if (--dragCounter <= 0) { dragCounter = 0; dropZone.classList.remove('drop-active'); }
     });
     window.addEventListener('drop', (e) => {
       e.preventDefault();
       dragCounter = 0;
       dropZone.classList.remove('drop-active');
       const files = extractFilesFromDataTransfer(e.dataTransfer);
-      if (files.length > 0) handleFiles(files);
+      if (files.length) handleFiles(files);
     });
     window.addEventListener('paste', (e) => {
       const files = extractFilesFromDataTransfer(e.clipboardData);
-      if (files.length > 0) handleFiles(files);
+      if (files.length) handleFiles(files);
     });
 
     scanModeEl.addEventListener('change', () => {
@@ -1137,12 +1119,7 @@
       renderPreviews();
     });
 
-    function rotateImage(index) {
-      images[index].rotation = (images[index].rotation + 90) % 360;
-      haptic('light');
-      renderPreviews();
-    }
-
+    function rotateImage(index) { images[index].rotation = (images[index].rotation + 90) % 360; haptic('light'); renderPreviews(); }
     function moveImage(index, dir) {
       const target = index + dir;
       if (target < 0 || target >= images.length) return;
@@ -1150,16 +1127,10 @@
       haptic('light');
       renderPreviews();
     }
-
-    function removeImage(index) {
-      images.splice(index, 1);
-      haptic('medium');
-      renderPreviews();
-    }
+    function removeImage(index) { images.splice(index, 1); haptic('medium'); renderPreviews(); }
 
     function pluralLists(n) {
-      const mod10 = n % 10;
-      const mod100 = n % 100;
+      const mod10 = n % 10, mod100 = n % 100;
       if (mod10 === 1 && mod100 !== 11) return `${n} лист`;
       if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return `${n} листа`;
       return `${n} листов`;
@@ -1168,17 +1139,13 @@
     function syncMainActionButton() {
       const hasImages = images.length > 0;
       generateBtn.disabled = !hasImages;
+      generateBtn.textContent = selectedFormat === 'pdf' ? 'Создать PDF (.pdf)' : 'Создать Word (.docx)';
       pageCounterEl.textContent = hasImages ? `${pluralLists(images.length)} выбрано` : '0 листов выбрано';
-
-      if (hasImages) {
-        emptyState.classList.add('lg:hidden');
-      } else {
-        emptyState.classList.remove('lg:hidden');
-      }
+      emptyState.classList.toggle('lg:hidden', hasImages);
 
       if (isTelegramMiniApp && tg.MainButton) {
         if (hasImages) {
-          tg.MainButton.setText(`Собрать Word (${pluralLists(images.length)})`);
+          tg.MainButton.setText(`${selectedFormat === 'pdf' ? 'Собрать PDF' : 'Собрать Word'} (${pluralLists(images.length)})`);
           tg.MainButton.show();
           tg.MainButton.enable();
         } else {
@@ -1190,34 +1157,27 @@
     function renderPreviews() {
       previewGrid.innerHTML = '';
       syncMainActionButton();
+      const filterStyle = scanModeEl.checked ? 'grayscale(100%) contrast(155%) brightness(108%)' : 'none';
 
       images.forEach((img, idx) => {
         const card = document.createElement('div');
         card.className = 'ios-card p-3 flex flex-col gap-2.5';
-
-        const filterStyle = scanModeEl.checked ? 'grayscale(100%) contrast(155%) brightness(108%)' : 'none';
-
         card.innerHTML = `
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold px-2.5 py-1 rounded-lg"
               style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">Лист ${idx + 1}</span>
             <div class="flex gap-1.5">
-              <button onclick="moveImage(${idx}, -1)" aria-label="Вверх"
-                style="background-color: var(--ios-input);"
+              <button onclick="moveImage(${idx}, -1)" aria-label="Вверх" style="background-color: var(--ios-input);"
                 class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-sm font-medium ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">↑</button>
-              <button onclick="moveImage(${idx}, 1)" aria-label="Вниз"
-                style="background-color: var(--ios-input);"
+              <button onclick="moveImage(${idx}, 1)" aria-label="Вниз" style="background-color: var(--ios-input);"
                 class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-sm font-medium ${idx === images.length - 1 ? 'opacity-30 pointer-events-none' : ''}">↓</button>
-              <button onclick="rotateImage(${idx})" aria-label="Повернуть"
-                style="background-color: var(--ios-input);"
+              <button onclick="rotateImage(${idx})" aria-label="Повернуть" style="background-color: var(--ios-input);"
                 class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-base">↻</button>
-              <button onclick="removeImage(${idx})" aria-label="Удалить"
-                style="background-color: var(--ios-red-soft); color: var(--ios-red);"
+              <button onclick="removeImage(${idx})" aria-label="Удалить" style="background-color: var(--ios-red-soft); color: var(--ios-red);"
                 class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-xs font-bold">✕</button>
             </div>
           </div>
-          <div class="h-60 sm:h-52 rounded-[0.9rem] overflow-hidden flex items-center justify-center p-2"
-            style="background-color: var(--ios-input);">
+          <div class="h-60 sm:h-52 rounded-[0.9rem] overflow-hidden flex items-center justify-center p-2" style="background-color: var(--ios-input);">
             <img src="${img.dataUrl}" style="transform: rotate(${img.rotation}deg); filter: ${filterStyle};"
               class="max-h-full max-w-full object-contain transition-transform duration-200 rounded-md" />
           </div>
@@ -1226,13 +1186,218 @@
       });
     }
 
-    function processImageToBuffer(item, applyScan) {
+    // ==========================================
+    // ИСТОРИЯ ДОКУМЕНТОВ (IndexedDB)
+    // ==========================================
+    const DB_NAME = 'dz_history_db';
+    const STORE_NAME = 'documents';
+    const MAX_HISTORY_ITEMS = 20;
+
+    const historyListEl = document.getElementById('historyList');
+    const historyCountLabel = document.getElementById('historyCountLabel');
+    const historyBadge = document.getElementById('historyBadge');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+    function openHistoryDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToHistory(record) {
+      try {
+        const db = await openHistoryDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        store.put(record);
+        store.getAll().onsuccess = (e) => {
+          const items = (e.target.result || []).sort((a, b) => b.createdAt - a.createdAt);
+          if (items.length > MAX_HISTORY_ITEMS) items.slice(MAX_HISTORY_ITEMS).forEach(old => store.delete(old.id));
+        };
+        await new Promise((res) => { tx.oncomplete = res; });
+        updateHistoryBadge();
+      } catch (e) {}
+    }
+
+    async function getAllHistory() {
+      try {
+        const db = await openHistoryDB();
+        return await new Promise((resolve) => {
+          const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+          req.onerror = () => resolve([]);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function deleteHistoryItem(id) {
+      try {
+        const db = await openHistoryDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        await new Promise((res) => { tx.oncomplete = res; });
+        haptic('light');
+        renderHistoryList();
+        updateHistoryBadge();
+      } catch (e) {}
+    }
+
+    clearHistoryBtn.addEventListener('click', async () => {
+      try {
+        const db = await openHistoryDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).clear();
+        await new Promise((res) => { tx.oncomplete = res; });
+        haptic('medium');
+        renderHistoryList();
+        updateHistoryBadge();
+      } catch (e) {}
+    });
+
+    function formatFileSize(bytes) {
+      if (!bytes) return '';
+      return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} КБ` : `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+    }
+
+    function formatHistoryTime(ts) {
+      const d = new Date(ts);
+      return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')} в ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    async function updateHistoryBadge() {
+      const items = await getAllHistory();
+      historyBadge.textContent = items.length;
+      historyBadge.classList.toggle('hidden', items.length === 0);
+    }
+
+    async function triggerBlobDownload(blob, filename) {
+      const fileObj = new File([blob], filename, { type: blob.type });
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile && navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+        try {
+          await navigator.share({ files: [fileObj], title: filename });
+          return;
+        } catch (err) {}
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function openHistoryItemPreview(record) {
+      currentModalRecord = record;
+      modalDocTitle.textContent = record.filename;
+      modalDocMeta.textContent = `${record.format.toUpperCase()} • ${pluralLists(record.pageCount)} • ${formatHistoryTime(record.createdAt)}`;
+      modalPagesContainer.innerHTML = '';
+
+      if (record.pages?.length) {
+        record.pages.forEach((dataUrl, i) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'rounded-2xl p-3 space-y-2';
+          wrap.style.backgroundColor = 'var(--ios-input)';
+          wrap.innerHTML = `
+            <div class="text-xs font-semibold ios-label">Страница ${i + 1}</div>
+            <img src="${dataUrl}" class="w-full max-h-[60vh] object-contain rounded-xl mx-auto" />
+          `;
+          modalPagesContainer.appendChild(wrap);
+        });
+      } else {
+        modalPagesContainer.innerHTML = `<p class="text-xs ios-label text-center py-8">Предпросмотр страниц недоступен</p>`;
+      }
+
+      historyPreviewModal.classList.add('is-open');
+      haptic('light');
+    }
+
+    modalDownloadBtn.addEventListener('click', () => {
+      if (currentModalRecord?.blob) {
+        haptic('success');
+        triggerBlobDownload(currentModalRecord.blob, currentModalRecord.filename);
+      }
+    });
+
+    async function renderHistoryList() {
+      const items = await getAllHistory();
+      historyCountLabel.textContent = items.length ? `${items.length} сохранённых` : 'Пока пусто';
+      clearHistoryBtn.classList.toggle('hidden', items.length === 0);
+      historyListEl.innerHTML = '';
+
+      if (!items.length) {
+        historyListEl.innerHTML = `
+          <div class="ios-card p-6 text-center space-y-2 mt-2">
+            <div class="w-11 h-11 rounded-2xl mx-auto flex items-center justify-center"
+              style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="text-sm font-semibold">История пока пуста</div>
+            <p class="text-xs ios-label">Созданные Word и PDF файлы будут сохраняться здесь для просмотра и скачивания</p>
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'ios-card p-3.5 space-y-2.5';
+        const badgeStyle = item.format === 'pdf'
+          ? 'background-color: var(--ios-red-soft); color: var(--ios-red);'
+          : 'background-color: var(--ios-blue-soft); color: var(--ios-blue);';
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="text-[0.65rem] font-bold uppercase px-2 py-0.5 rounded-md" style="${badgeStyle}">${item.format}</span>
+                <span class="text-[0.72rem] ios-label">${formatHistoryTime(item.createdAt)}</span>
+              </div>
+              <div class="text-xs font-semibold break-all leading-snug">${item.filename}</div>
+              <div class="text-[0.72rem] ios-label mt-0.5">${pluralLists(item.pageCount)} • ${formatFileSize(item.size)}</div>
+            </div>
+            <button type="button" data-del aria-label="Удалить из истории"
+              class="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 active:opacity-70 transition text-xs font-bold"
+              style="background-color: var(--ios-red-soft); color: var(--ios-red);">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" data-view class="py-2 px-2.5 rounded-xl text-xs font-semibold active:opacity-75 transition"
+              style="background-color: var(--ios-input); color: var(--ios-text);">Открыть</button>
+            <button type="button" data-dl class="py-2 px-2.5 rounded-xl text-xs font-semibold active:opacity-75 transition"
+              style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">Скачать</button>
+          </div>
+        `;
+
+        card.querySelector('[data-del]').addEventListener('click', () => deleteHistoryItem(item.id));
+        card.querySelector('[data-view]').addEventListener('click', () => openHistoryItemPreview(item));
+        card.querySelector('[data-dl]').addEventListener('click', () => { haptic('success'); triggerBlobDownload(item.blob, item.filename); });
+        historyListEl.appendChild(card);
+      });
+    }
+
+    updateHistoryBadge();
+
+    // ==========================================
+    // ОБРАБОТКА ИЗОБРАЖЕНИЙ И ГЕНЕРАЦИЯ ФАЙЛОВ
+    // ==========================================
+    function processImage(item, applyScan) {
       return new Promise((resolve) => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
-
           const isRotated90 = item.rotation === 90 || item.rotation === 270;
           let w = isRotated90 ? img.height : img.width;
           let h = isRotated90 ? img.width : img.height;
@@ -1246,35 +1411,37 @@
 
           canvas.width = w;
           canvas.height = h;
-
-          if (applyScan) {
-            ctx.filter = 'grayscale(100%) contrast(155%) brightness(108%)';
-          }
+          if (applyScan) ctx.filter = 'grayscale(100%) contrast(155%) brightness(108%)';
 
           ctx.translate(w / 2, h / 2);
           ctx.rotate((item.rotation * Math.PI) / 180);
+          ctx.drawImage(img, isRotated90 ? -h / 2 : -w / 2, isRotated90 ? -w / 2 : -h / 2, isRotated90 ? h : w, isRotated90 ? w : h);
 
-          if (isRotated90) {
-            ctx.drawImage(img, -h / 2, -w / 2, h, w);
-          } else {
-            ctx.drawImage(img, -w / 2, -h / 2, w, h);
-          }
-
-          canvas.toBlob((blob) => {
-            blob.arrayBuffer().then((buffer) => {
-              resolve({ buffer, width: w, height: h });
-            });
-          }, 'image/jpeg', 0.88);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          canvas.toBlob((blob) => blob.arrayBuffer().then((buffer) => resolve({ buffer, dataUrl, width: w, height: h })), 'image/jpeg', 0.88);
         };
         img.src = item.dataUrl;
       });
     }
 
-    async function generateAndExportDocx() {
-      if (images.length === 0) return;
+    function renderHeaderToDataUrl(subjectFull, lastName, className, dateStr) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1600;
+      canvas.height = 115;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000';
+      ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText(`Предмет: ${subjectFull}`, 10, 42);
+      ctx.font = '30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText(`Выполнил: ${lastName}, ${className} класс   |   Дата: ${dateStr}`, 10, 88);
+      return { dataUrl: canvas.toDataURL('image/jpeg', 0.95), width: canvas.width, height: canvas.height };
+    }
 
+    async function generateDocument() {
+      if (!images.length) return;
       generateBtn.disabled = true;
-      const origText = generateBtn.textContent;
       generateBtn.textContent = 'Собираем документ...';
 
       if (isTelegramMiniApp && tg.MainButton) {
@@ -1283,103 +1450,94 @@
       }
 
       try {
-        const { Document, Packer, Paragraph, TextRun, ImageRun, PageBreak } = window.docx;
-        const children = [];
-
         const lastName = lastNameEl.value.trim() || 'Рейндам';
         const className = classNameEl.value.trim() || '11Б';
         const dateStr = getFormattedDate();
         const subjectFull = getSubjectFullTitle();
         const shouldAddHeader = activeTab === 'auto' && addHeaderEl.checked;
+        const filename = buildFilename();
 
-        if (shouldAddHeader) {
-          children.push(
-            new Paragraph({
+        const processedPages = await Promise.all(images.map(img => processImage(img, scanModeEl.checked)));
+        let blob;
+
+        if (selectedFormat === 'pdf') {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          const margin = 12;
+          const usableW = 210 - margin * 2;
+
+          processedPages.forEach((p, i) => {
+            if (i > 0) pdf.addPage();
+            let topOffset = margin;
+
+            if (i === 0 && shouldAddHeader) {
+              const hdr = renderHeaderToDataUrl(subjectFull, lastName, className, dateStr);
+              const hdrH = (hdr.height / hdr.width) * usableW;
+              pdf.addImage(hdr.dataUrl, 'JPEG', margin, topOffset, usableW, hdrH);
+              topOffset += hdrH + 4;
+            }
+
+            const usableH = 297 - topOffset - margin;
+            const ratio = Math.min(usableW / p.width, usableH / p.height);
+            const drawW = p.width * ratio;
+            const drawH = p.height * ratio;
+            pdf.addImage(p.dataUrl, 'JPEG', margin + (usableW - drawW) / 2, topOffset, drawW, drawH);
+          });
+
+          blob = pdf.output('blob');
+        } else {
+          const { Document, Packer, Paragraph, TextRun, ImageRun, PageBreak } = window.docx;
+          const children = [];
+
+          if (shouldAddHeader) {
+            children.push(new Paragraph({
               spacing: { after: 200 },
               children: [
-                new TextRun({ text: `Предмет: `, bold: true, size: 24, font: 'Calibri' }),
+                new TextRun({ text: 'Предмет: ', bold: true, size: 24, font: 'Calibri' }),
                 new TextRun({ text: `${subjectFull}\n`, size: 24, font: 'Calibri' }),
-                new TextRun({ text: `Выполнил: `, bold: true, size: 24, font: 'Calibri' }),
+                new TextRun({ text: 'Выполнил: ', bold: true, size: 24, font: 'Calibri' }),
                 new TextRun({ text: `${lastName}, ${className} класс   |   `, size: 24, font: 'Calibri' }),
-                new TextRun({ text: `Дата: `, bold: true, size: 24, font: 'Calibri' }),
-                new TextRun({ text: dateStr, size: 24, font: 'Calibri' }),
+                new TextRun({ text: 'Дата: ', bold: true, size: 24, font: 'Calibri' }),
+                new TextRun({ text: dateStr, size: 24, font: 'Calibri' })
               ]
-            })
-          );
-        }
-
-        const maxDocWidth = 650;
-        const maxDocHeightFirstPage = shouldAddHeader ? 850 : 940;
-        const maxDocHeightOtherPages = 940;
-
-        for (let i = 0; i < images.length; i++) {
-          const processed = await processImageToBuffer(images[i], scanModeEl.checked);
-          const maxH = i === 0 ? maxDocHeightFirstPage : maxDocHeightOtherPages;
-          const scale = Math.min(maxDocWidth / processed.width, maxH / processed.height, 1);
-
-          const finalW = Math.round(processed.width * scale);
-          const finalH = Math.round(processed.height * scale);
-
-          const paragraphChildren = [
-            new ImageRun({
-              data: processed.buffer,
-              transformation: { width: finalW, height: finalH },
-              type: 'jpg'
-            })
-          ];
-
-          if (i < images.length - 1) {
-            paragraphChildren.push(new PageBreak());
+            }));
           }
 
-          children.push(new Paragraph({ children: paragraphChildren }));
+          processedPages.forEach((p, i) => {
+            const maxH = i === 0 && shouldAddHeader ? 850 : 940;
+            const scale = Math.min(650 / p.width, maxH / p.height, 1);
+            const paragraphChildren = [
+              new ImageRun({ data: p.buffer, transformation: { width: Math.round(p.width * scale), height: Math.round(p.height * scale) }, type: 'jpg' })
+            ];
+            if (i < processedPages.length - 1) paragraphChildren.push(new PageBreak());
+            children.push(new Paragraph({ children: paragraphChildren }));
+          });
+
+          const doc = new Document({
+            sections: [{ properties: { page: { margin: { top: 720, right: 720, bottom: 720, left: 720 } } }, children }]
+          });
+
+          const rawBlob = await Packer.toBlob(doc);
+          blob = new Blob([rawBlob], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
         }
 
-        const doc = new Document({
-          sections: [{
-            properties: {
-              page: {
-                margin: { top: 720, right: 720, bottom: 720, left: 720 }
-              }
-            },
-            children
-          }]
-        });
-
-        const blob = await Packer.toBlob(doc);
-        const filename = buildFilename();
-        const fileObj = new File([blob], filename, {
-          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        await saveToHistory({
+          id: Date.now(),
+          filename,
+          format: selectedFormat,
+          pageCount: processedPages.length,
+          size: blob.size,
+          createdAt: Date.now(),
+          pages: processedPages.map(p => p.dataUrl),
+          blob
         });
 
         haptic('success');
-
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        if (isMobile && navigator.canShare && navigator.canShare({ files: [fileObj] })) {
-          try {
-            await navigator.share({
-              files: [fileObj],
-              title: filename
-            });
-            return;
-          } catch (shareErr) {
-            // Игнорируем отмену
-          }
-        }
-
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        await triggerBlobDownload(blob, filename);
       } catch (err) {
         alert('Ошибка при сборке файла: ' + err.message);
       } finally {
-        generateBtn.disabled = false;
-        generateBtn.textContent = origText;
+        syncMainActionButton();
         if (isTelegramMiniApp && tg.MainButton) {
           tg.MainButton.hideProgress();
           tg.MainButton.enable();
@@ -1387,10 +1545,8 @@
       }
     }
 
-    generateBtn.addEventListener('click', generateAndExportDocx);
-    if (isTelegramMiniApp && tg.MainButton) {
-      tg.MainButton.onClick(generateAndExportDocx);
-    }
+    generateBtn.addEventListener('click', generateDocument);
+    if (isTelegramMiniApp && tg.MainButton) tg.MainButton.onClick(generateDocument);
   </script>
 </body>
 </html>
