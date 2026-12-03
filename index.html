@@ -8,6 +8,32 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ДЗ в Word" />
   <title>ДЗ в Word — Мини-приложение</title>
+
+  <!-- Мгновенная инициализация темы ДО отрисовки страницы (убирает белую вспышку) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('dz_theme');
+        var tgTheme = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp.colorScheme : null;
+        var sysLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = (saved === 'light' || saved === 'dark')
+          ? saved
+          : (tgTheme || (sysLight ? 'light' : 'dark'));
+
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.backgroundColor = '#000000';
+        } else {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.style.backgroundColor = '#F2F2F7';
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+        document.documentElement.style.backgroundColor = '#000000';
+      }
+    })();
+  </script>
+
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
@@ -25,7 +51,8 @@
       --ios-blue-soft: rgba(0, 122, 255, 0.12);
       --ios-red: #FF3B30;
       --ios-red-soft: rgba(255, 59, 48, 0.12);
-      --ios-glass: rgba(249, 249, 249, 0.82);
+      --ios-glass: rgba(249, 249, 249, 0.85);
+      --ios-drawer-bg: rgba(255, 255, 255, 0.90);
       --ios-segment-bg: rgba(118, 118, 128, 0.12);
       --ios-segment-thumb: #FFFFFF;
       --ios-switch-off: #E9E9EA;
@@ -47,7 +74,8 @@
       --ios-blue-soft: rgba(10, 132, 255, 0.18);
       --ios-red: #FF453A;
       --ios-red-soft: rgba(255, 69, 58, 0.18);
-      --ios-glass: rgba(28, 28, 30, 0.82);
+      --ios-glass: rgba(28, 28, 30, 0.85);
+      --ios-drawer-bg: rgba(28, 28, 30, 0.90);
       --ios-segment-bg: rgba(118, 118, 128, 0.24);
       --ios-segment-thumb: #3A3A3C;
       --ios-switch-off: #39393D;
@@ -59,17 +87,25 @@
       box-sizing: border-box;
     }
 
-    body {
+    html, body {
       background-color: var(--ios-bg);
       color: var(--ios-text);
+    }
+
+    body {
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       padding-top: env(safe-area-inset-top);
       padding-bottom: calc(96px + env(safe-area-inset-bottom));
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
-      transition: background-color 0.25s ease, color 0.25s ease;
       position: relative;
       overflow-x: hidden;
+    }
+
+    body.theme-ready,
+    body.theme-ready .ios-card,
+    body.theme-ready .ios-input {
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
     }
 
     body.is-tg-app {
@@ -117,7 +153,6 @@
       background-color: var(--ios-card);
       border-radius: 20px;
       box-shadow: var(--ios-shadow);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .ios-glass {
@@ -132,7 +167,6 @@
       border: 1px solid transparent;
       border-radius: 12px;
       font-size: 16px !important;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .ios-input:focus {
@@ -148,7 +182,58 @@
       color: var(--ios-text-secondary);
     }
 
-    /* iOS Segmented Control (верхние переключалки) */
+    /* Вращение шестерёнки */
+    .gear-icon {
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .gear-btn.is-open .gear-icon {
+      transform: rotate(90deg);
+    }
+
+    /* Боковая панель настроек (Side Drawer) */
+    .settings-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      z-index: 60;
+    }
+
+    .settings-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(320px, 86vw);
+      background-color: var(--ios-drawer-bg);
+      backdrop-filter: saturate(190%) blur(24px);
+      -webkit-backdrop-filter: saturate(190%) blur(24px);
+      border-left: 1px solid var(--ios-separator);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.22);
+      transform: translateX(104%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 70;
+      padding-top: calc(16px + env(safe-area-inset-top));
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+
+    .settings-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    /* iOS Segmented Control */
     .ios-segmented {
       position: relative;
       display: grid;
@@ -172,7 +257,8 @@
       pointer-events: none;
     }
 
-    .ios-segmented[data-active="manual"] .ios-segmented-thumb {
+    .ios-segmented[data-active="manual"] .ios-segmented-thumb,
+    .ios-segmented[data-active="dark"] .ios-segmented-thumb {
       transform: translateX(100%);
     }
 
@@ -208,7 +294,7 @@
         0 4px 14px rgba(0, 0, 0, calc(0.25 + var(--glass-intensity) * 0.25));
     }
 
-    /* iOS Toggle Switch (переключатели скан тетради, шапка и т.д.) */
+    /* iOS Toggle Switch */
     .ios-switch {
       position: relative;
       display: inline-block;
@@ -301,7 +387,7 @@
         0 8px 24px rgba(var(--ios-blue-rgb), calc(0.22 + var(--glass-intensity) * 0.28));
     }
 
-    /* Стилизация ползунка интенсивности */
+    /* Ползунок интенсивности */
     input[type="range"].ios-range {
       -webkit-appearance: none;
       appearance: none;
@@ -341,9 +427,75 @@
     <div class="liquid-blob-2"></div>
   </div>
 
+  <!-- Затемнение фона при открытой боковой панели -->
+  <div id="settingsBackdrop" class="settings-backdrop"></div>
+
+  <!-- Боковая выезжающая панель настроек оформления -->
+  <aside id="settingsDrawer" class="settings-drawer px-4" aria-label="Настройки оформления">
+    <div class="flex items-center justify-between pb-3.5 border-b ios-separator">
+      <div class="flex items-center gap-2">
+        <span class="text-[18px] font-bold tracking-tight">Оформление</span>
+      </div>
+      <button id="closeSettingsBtn" type="button" aria-label="Закрыть настройки"
+        class="w-8 h-8 rounded-full flex items-center justify-center active:opacity-70 transition"
+        style="background-color: var(--ios-input); color: var(--ios-text-secondary);">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mt-4 space-y-4 overflow-y-auto">
+      <!-- Блок выбора темы -->
+      <div class="ios-card p-3.5 space-y-2.5">
+        <div class="text-[11px] font-semibold uppercase tracking-wider ios-label px-0.5">Тема оформления</div>
+        <div id="themeSegmented" class="ios-segmented" data-active="dark">
+          <div class="ios-segmented-thumb"></div>
+          <button id="themeLightBtn" type="button"
+            class="relative z-10 py-1.5 px-2.5 text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors">
+            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"/>
+              <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+            <span>Светлая</span>
+          </button>
+          <button id="themeDarkBtn" type="button"
+            class="relative z-10 py-1.5 px-2.5 text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors">
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+            <span>Тёмная</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Блок настройки жидкого стекла -->
+      <div class="ios-card p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[15px] font-medium">Жидкое стекло</div>
+            <div class="text-[12px] ios-label">Блики на кнопках и тумблерах</div>
+          </div>
+          <label class="ios-switch">
+            <input id="liquidGlassToggle" type="checkbox" checked />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+
+        <div id="liquidIntensityRow" class="pt-2.5 border-t ios-separator space-y-2">
+          <div class="flex items-center justify-between text-[12px]">
+            <span class="ios-label font-medium">Интенсивность</span>
+            <span id="liquidIntensityValue" class="font-semibold tabular-nums" style="color: var(--ios-blue);">65%</span>
+          </div>
+          <input id="liquidIntensitySlider" type="range" min="15" max="100" value="65" class="ios-range" />
+        </div>
+      </div>
+    </div>
+  </aside>
+
   <div class="relative z-10 max-w-2xl mx-auto space-y-4">
 
-    <!-- Верхний заголовок в стиле iOS Large Title + переключатель темы -->
+    <!-- Верхний заголовок + кнопка-шестерёнка в углу -->
     <div class="px-1 pt-1">
       <div class="flex items-center justify-between gap-3 mb-3">
         <div>
@@ -351,10 +503,12 @@
           <p id="pageCounter" class="text-[13px] font-medium ios-label mt-0.5">0 листов выбрано</p>
         </div>
 
-        <button id="themeToggleBtn" type="button" aria-label="Переключить тему"
-          class="ios-card px-3 py-2 flex items-center gap-2 text-[13px] font-semibold active:scale-95 transition">
-          <span id="themeIcon" class="flex items-center justify-center"></span>
-          <span id="themeLabel">Тёмная</span>
+        <button id="openSettingsBtn" type="button" aria-label="Открыть настройки оформления"
+          class="gear-btn ios-card w-10 h-10 rounded-full flex items-center justify-center active:scale-95 transition">
+          <svg class="gear-icon w-5 h-5" style="color: var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
         </button>
       </div>
 
@@ -462,7 +616,7 @@
           </label>
         </div>
 
-        <div id="headerToggleRow" class="flex items-center justify-between py-2.5">
+        <div id="headerToggleRow" class="flex items-center justify-between pt-2.5">
           <div>
             <div class="text-[15px] font-medium">Шапка на 1-й странице</div>
             <div class="text-[12px] ios-label">Предмет, фамилия, класс и дата</div>
@@ -471,28 +625,6 @@
             <input id="addHeader" type="checkbox" checked />
             <span class="ios-slider"></span>
           </label>
-        </div>
-
-        <!-- Настройка жидкого стекла -->
-        <div class="pt-2.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-[15px] font-medium">Жидкое стекло</div>
-              <div class="text-[12px] ios-label">Эффект преломления на кнопках и тумблерах</div>
-            </div>
-            <label class="ios-switch">
-              <input id="liquidGlassToggle" type="checkbox" checked />
-              <span class="ios-slider"></span>
-            </label>
-          </div>
-
-          <div id="liquidIntensityRow" class="pt-1 pb-0.5 space-y-1.5">
-            <div class="flex items-center justify-between text-[12px]">
-              <span class="ios-label font-medium">Интенсивность стекла</span>
-              <span id="liquidIntensityValue" class="font-semibold tabular-nums" style="color: var(--ios-blue);">65%</span>
-            </div>
-            <input id="liquidIntensitySlider" type="range" min="15" max="100" value="65" class="ios-range" />
-          </div>
         </div>
       </div>
     </div>
@@ -562,45 +694,90 @@
       }
     }
 
-    // Управление светлой и тёмной темой
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
-    const themeIcon = document.getElementById('themeIcon');
-    const themeLabel = document.getElementById('themeLabel');
-    const metaThemeColor = document.getElementById('metaThemeColor');
+    // Боковая панель настроек (Drawer) + вращение шестерёнки
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const settingsDrawer = document.getElementById('settingsDrawer');
+    const settingsBackdrop = document.getElementById('settingsBackdrop');
 
-    const sunSvg = `<svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`;
-    const moonSvg = `<svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>`;
+    function openSettings() {
+      openSettingsBtn.classList.add('is-open');
+      settingsDrawer.classList.add('is-open');
+      settingsBackdrop.classList.add('is-open');
+      haptic('light');
+    }
+
+    function closeSettings() {
+      openSettingsBtn.classList.remove('is-open');
+      settingsDrawer.classList.remove('is-open');
+      settingsBackdrop.classList.remove('is-open');
+      haptic('light');
+    }
+
+    openSettingsBtn.addEventListener('click', () => {
+      if (settingsDrawer.classList.contains('is-open')) closeSettings();
+      else openSettings();
+    });
+    closeSettingsBtn.addEventListener('click', closeSettings);
+    settingsBackdrop.addEventListener('click', closeSettings);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && settingsDrawer.classList.contains('is-open')) {
+        closeSettings();
+      }
+    });
+
+    // Управление светлой и тёмной темой
+    const themeSegmented = document.getElementById('themeSegmented');
+    const themeLightBtn = document.getElementById('themeLightBtn');
+    const themeDarkBtn = document.getElementById('themeDarkBtn');
+    const metaThemeColor = document.getElementById('metaThemeColor');
 
     function applyTheme(theme) {
       const isDark = theme === 'dark';
+      const bgHex = isDark ? '#000000' : '#F2F2F7';
+
       document.documentElement.classList.toggle('dark', isDark);
-      themeIcon.innerHTML = isDark ? moonSvg : sunSvg;
-      themeLabel.textContent = isDark ? 'Тёмная' : 'Светлая';
-      metaThemeColor.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
+      document.documentElement.style.backgroundColor = bgHex;
+      metaThemeColor.setAttribute('content', bgHex);
+      themeSegmented.setAttribute('data-active', theme);
+
+      if (isDark) {
+        themeDarkBtn.style.color = 'var(--ios-text)';
+        themeLightBtn.style.color = 'var(--ios-text-secondary)';
+      } else {
+        themeLightBtn.style.color = 'var(--ios-text)';
+        themeDarkBtn.style.color = 'var(--ios-text-secondary)';
+      }
 
       if (isTelegramMiniApp) {
-        const bgHex = isDark ? '#000000' : '#F2F2F7';
         if (tg.setHeaderColor) tg.setHeaderColor(bgHex);
         if (tg.setBackgroundColor) tg.setBackgroundColor(bgHex);
       }
     }
 
-    function getInitialTheme() {
-      const saved = localStorage.getItem('dz_theme');
-      if (saved === 'light' || saved === 'dark') return saved;
-      if (isTelegramMiniApp && tg.colorScheme) return tg.colorScheme;
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
-      return 'dark';
-    }
-
-    let currentTheme = getInitialTheme();
+    let currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
     applyTheme(currentTheme);
 
-    themeToggleBtn.addEventListener('click', () => {
-      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('dz_theme', currentTheme);
-      applyTheme(currentTheme);
-      haptic('light');
+    requestAnimationFrame(() => {
+      document.body.classList.add('theme-ready');
+    });
+
+    themeLightBtn.addEventListener('click', () => {
+      if (currentTheme !== 'light') {
+        currentTheme = 'light';
+        localStorage.setItem('dz_theme', 'light');
+        applyTheme('light');
+        haptic('light');
+      }
+    });
+
+    themeDarkBtn.addEventListener('click', () => {
+      if (currentTheme !== 'dark') {
+        currentTheme = 'dark';
+        localStorage.setItem('dz_theme', 'dark');
+        applyTheme('dark');
+        haptic('light');
+      }
     });
 
     // Управление эффектом жидкого стекла
@@ -665,7 +842,7 @@
     manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
     document.head.appendChild(manifestLink);
 
-    // Элементы интерфейса
+    // Элементы основного экрана
     const segmentedControl = document.getElementById('segmentedControl');
     const tabAutoBtn = document.getElementById('tabAutoBtn');
     const tabManualBtn = document.getElementById('tabManualBtn');
