@@ -21,6 +21,7 @@
       --ios-text-secondary: #8E8E93;
       --ios-separator: rgba(60, 60, 67, 0.14);
       --ios-blue: #007AFF;
+      --ios-blue-rgb: 0, 122, 255;
       --ios-blue-soft: rgba(0, 122, 255, 0.12);
       --ios-red: #FF3B30;
       --ios-red-soft: rgba(255, 59, 48, 0.12);
@@ -30,6 +31,7 @@
       --ios-switch-off: #E9E9EA;
       --ios-green: #34C759;
       --ios-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+      --glass-intensity: 0.65;
     }
 
     html.dark {
@@ -41,6 +43,7 @@
       --ios-text-secondary: #8E8E93;
       --ios-separator: rgba(84, 84, 88, 0.36);
       --ios-blue: #0A84FF;
+      --ios-blue-rgb: 10, 132, 255;
       --ios-blue-soft: rgba(10, 132, 255, 0.18);
       --ios-red: #FF453A;
       --ios-red-soft: rgba(255, 69, 58, 0.18);
@@ -65,10 +68,49 @@
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
       transition: background-color 0.25s ease, color 0.25s ease;
+      position: relative;
+      overflow-x: hidden;
     }
 
     body.is-tg-app {
       padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+
+    /* Фоновые световые пятна для преломления жидкого стекла */
+    .liquid-ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      overflow: hidden;
+    }
+
+    body.liquid-glass-on .liquid-ambient {
+      opacity: calc(0.25 + var(--glass-intensity) * 0.75);
+    }
+
+    .liquid-blob-1 {
+      position: absolute;
+      top: -10%;
+      right: -12%;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(10, 132, 255, 0.28) 0%, transparent 70%);
+      filter: blur(40px);
+    }
+
+    .liquid-blob-2 {
+      position: absolute;
+      bottom: 5%;
+      left: -15%;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(94, 92, 230, 0.24) 0%, transparent 70%);
+      filter: blur(45px);
     }
 
     .ios-card {
@@ -106,26 +148,27 @@
       color: var(--ios-text-secondary);
     }
 
-    /* iOS Segmented Control */
+    /* iOS Segmented Control (верхние переключалки) */
     .ios-segmented {
       position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
       background-color: var(--ios-segment-bg);
-      border-radius: 11px;
-      padding: 2.5px;
+      border-radius: 12px;
+      padding: 3px;
+      transition: all 0.25s ease;
     }
 
     .ios-segmented-thumb {
       position: absolute;
-      top: 2.5px;
-      bottom: 2.5px;
-      left: 2.5px;
-      width: calc(50% - 2.5px);
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
       background-color: var(--ios-segment-thumb);
-      border-radius: 9px;
+      border-radius: 9.5px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
-      transition: transform 0.26s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.25s ease;
+      transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.25s ease, box-shadow 0.25s ease;
       pointer-events: none;
     }
 
@@ -133,7 +176,39 @@
       transform: translateX(100%);
     }
 
-    /* iOS Toggle Switch */
+    /* Liquid Glass на верхних переключалках */
+    body.liquid-glass-on .ios-segmented {
+      background: rgba(120, 120, 128, calc(0.10 + var(--glass-intensity) * 0.14));
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, calc(0.06 + var(--glass-intensity) * 0.12));
+    }
+
+    body.liquid-glass-on .ios-segmented-thumb {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, calc(0.62 - var(--glass-intensity) * 0.28)) 0%,
+        rgba(255, 255, 255, calc(0.32 - var(--glass-intensity) * 0.18)) 100%
+      );
+      backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(120% + var(--glass-intensity) * 80%));
+      -webkit-backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(120% + var(--glass-intensity) * 80%));
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, calc(0.35 + var(--glass-intensity) * 0.55)),
+        inset 0 -1px 1px rgba(0, 0, 0, calc(0.05 + var(--glass-intensity) * 0.15)),
+        0 4px 12px rgba(0, 0, 0, calc(0.08 + var(--glass-intensity) * 0.14));
+    }
+
+    html.dark body.liquid-glass-on .ios-segmented-thumb {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, calc(0.24 - var(--glass-intensity) * 0.08)) 0%,
+        rgba(255, 255, 255, calc(0.10 - var(--glass-intensity) * 0.04)) 100%
+      );
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, calc(0.25 + var(--glass-intensity) * 0.50)),
+        inset 0 -1px 1px rgba(0, 0, 0, calc(0.20 + var(--glass-intensity) * 0.30)),
+        0 4px 14px rgba(0, 0, 0, calc(0.25 + var(--glass-intensity) * 0.25));
+    }
+
+    /* iOS Toggle Switch (переключатели скан тетради, шапка и т.д.) */
     .ios-switch {
       position: relative;
       display: inline-block;
@@ -153,7 +228,7 @@
       cursor: pointer;
       inset: 0;
       background-color: var(--ios-switch-off);
-      transition: background-color 0.24s ease;
+      transition: background-color 0.24s ease, box-shadow 0.24s ease;
       border-radius: 31px;
     }
 
@@ -165,7 +240,7 @@
       left: 2px;
       bottom: 2px;
       background-color: #FFFFFF;
-      transition: transform 0.24s cubic-bezier(0.25, 1, 0.5, 1);
+      transition: transform 0.26s cubic-bezier(0.25, 1, 0.5, 1), background 0.25s ease, box-shadow 0.25s ease;
       border-radius: 50%;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
     }
@@ -178,6 +253,81 @@
       transform: translateX(20px);
     }
 
+    /* Liquid Glass на тумблерах */
+    body.liquid-glass-on .ios-slider {
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, calc(0.10 + var(--glass-intensity) * 0.20));
+    }
+
+    body.liquid-glass-on .ios-switch input:checked + .ios-slider {
+      background: linear-gradient(135deg, rgba(52, 199, 89, calc(1 - var(--glass-intensity) * 0.22)), rgba(48, 209, 88, 0.92));
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, calc(0.2 + var(--glass-intensity) * 0.35)),
+        0 2px 10px rgba(52, 199, 89, calc(0.15 + var(--glass-intensity) * 0.30));
+    }
+
+    body.liquid-glass-on .ios-slider:before {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, calc(0.95 - var(--glass-intensity) * 0.32)) 0%,
+        rgba(255, 255, 255, calc(0.75 - var(--glass-intensity) * 0.38)) 100%
+      );
+      backdrop-filter: blur(calc(2px + var(--glass-intensity) * 6px));
+      -webkit-backdrop-filter: blur(calc(2px + var(--glass-intensity) * 6px));
+      box-shadow:
+        inset 0 1.5px 1.5px rgba(255, 255, 255, calc(0.5 + var(--glass-intensity) * 0.5)),
+        inset 0 -1px 1.5px rgba(0, 0, 0, calc(0.08 + var(--glass-intensity) * 0.16)),
+        0 3px 8px rgba(0, 0, 0, calc(0.18 + var(--glass-intensity) * 0.14));
+    }
+
+    /* Кнопка Создать Word */
+    .ios-primary-btn {
+      background-color: var(--ios-blue);
+      color: #FFFFFF;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    body.liquid-glass-on .ios-primary-btn {
+      background: linear-gradient(
+        180deg,
+        rgba(var(--ios-blue-rgb), calc(0.92 - var(--glass-intensity) * 0.28)) 0%,
+        rgba(var(--ios-blue-rgb), calc(1.0 - var(--glass-intensity) * 0.18)) 100%
+      );
+      backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(130% + var(--glass-intensity) * 70%));
+      -webkit-backdrop-filter: blur(calc(6px + var(--glass-intensity) * 14px)) saturate(calc(130% + var(--glass-intensity) * 70%));
+      border: 1px solid rgba(255, 255, 255, calc(0.18 + var(--glass-intensity) * 0.38));
+      box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, calc(0.25 + var(--glass-intensity) * 0.50)),
+        inset 0 -1.5px 2px rgba(0, 0, 0, calc(0.12 + var(--glass-intensity) * 0.20)),
+        0 8px 24px rgba(var(--ios-blue-rgb), calc(0.22 + var(--glass-intensity) * 0.28));
+    }
+
+    /* Стилизация ползунка интенсивности */
+    input[type="range"].ios-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ios-segment-bg);
+      outline: none;
+    }
+
+    input[type="range"].ios-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.06);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].ios-range::-webkit-slider-thumb:active {
+      transform: scale(1.12);
+    }
+
     .drop-active {
       border-color: var(--ios-blue) !important;
       background-color: var(--ios-blue-soft) !important;
@@ -185,7 +335,13 @@
   </style>
 </head>
 <body class="min-h-screen px-4 pt-4 md:p-8">
-  <div class="max-w-2xl mx-auto space-y-4">
+  <!-- Фоновые блики для эффекта стекла -->
+  <div class="liquid-ambient" aria-hidden="true">
+    <div class="liquid-blob-1"></div>
+    <div class="liquid-blob-2"></div>
+  </div>
+
+  <div class="relative z-10 max-w-2xl mx-auto space-y-4">
 
     <!-- Верхний заголовок в стиле iOS Large Title + переключатель темы -->
     <div class="px-1 pt-1">
@@ -227,7 +383,7 @@
     <!-- Группа настроек (iOS Inset Grouped) -->
     <div class="ios-card p-4 space-y-4">
 
-      <!-- iOS Segmented Control -->
+      <!-- iOS Segmented Control (верхние переключалки) -->
       <div id="segmentedControl" class="ios-segmented" data-active="auto">
         <div class="ios-segmented-thumb"></div>
         <button id="tabAutoBtn" type="button"
@@ -251,7 +407,7 @@
           <div>
             <label class="block text-[11px] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Класс</label>
             <input id="className" type="text" value="11Б"
-              class="ios-input w-full px-3 py-2.5 text-center" />
+              class="ios-input w-full px-3.5 py-2.5 text-center" />
           </div>
         </div>
 
@@ -306,7 +462,7 @@
           </label>
         </div>
 
-        <div id="headerToggleRow" class="flex items-center justify-between pt-2.5">
+        <div id="headerToggleRow" class="flex items-center justify-between py-2.5">
           <div>
             <div class="text-[15px] font-medium">Шапка на 1-й странице</div>
             <div class="text-[12px] ios-label">Предмет, фамилия, класс и дата</div>
@@ -315,6 +471,28 @@
             <input id="addHeader" type="checkbox" checked />
             <span class="ios-slider"></span>
           </label>
+        </div>
+
+        <!-- Настройка жидкого стекла -->
+        <div class="pt-2.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[15px] font-medium">Жидкое стекло</div>
+              <div class="text-[12px] ios-label">Эффект преломления на кнопках и тумблерах</div>
+            </div>
+            <label class="ios-switch">
+              <input id="liquidGlassToggle" type="checkbox" checked />
+              <span class="ios-slider"></span>
+            </label>
+          </div>
+
+          <div id="liquidIntensityRow" class="pt-1 pb-0.5 space-y-1.5">
+            <div class="flex items-center justify-between text-[12px]">
+              <span class="ios-label font-medium">Интенсивность стекла</span>
+              <span id="liquidIntensityValue" class="font-semibold tabular-nums" style="color: var(--ios-blue);">65%</span>
+            </div>
+            <input id="liquidIntensitySlider" type="range" min="15" max="100" value="65" class="ios-range" />
+          </div>
         </div>
       </div>
     </div>
@@ -360,8 +538,7 @@
     class="ios-glass fixed bottom-0 left-0 right-0 border-t ios-separator px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] z-40">
     <div class="max-w-2xl mx-auto">
       <button id="generateBtn" type="button" disabled
-        class="w-full py-3.5 px-5 rounded-[14px] font-semibold text-white active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed transition text-[16px]"
-        style="background-color: var(--ios-blue);">
+        class="ios-primary-btn w-full py-3.5 px-5 rounded-[14px] font-semibold active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed text-[16px]">
         Создать Word (.docx)
       </button>
     </div>
@@ -424,6 +601,49 @@
       localStorage.setItem('dz_theme', currentTheme);
       applyTheme(currentTheme);
       haptic('light');
+    });
+
+    // Управление эффектом жидкого стекла
+    const liquidGlassToggle = document.getElementById('liquidGlassToggle');
+    const liquidIntensityRow = document.getElementById('liquidIntensityRow');
+    const liquidIntensitySlider = document.getElementById('liquidIntensitySlider');
+    const liquidIntensityValue = document.getElementById('liquidIntensityValue');
+
+    function syncLiquidGlass() {
+      const enabled = liquidGlassToggle.checked;
+      const intensity = Number(liquidIntensitySlider.value);
+
+      document.body.classList.toggle('liquid-glass-on', enabled);
+      document.documentElement.style.setProperty('--glass-intensity', (intensity / 100).toFixed(2));
+      liquidIntensityValue.textContent = `${intensity}%`;
+
+      if (enabled) {
+        liquidIntensityRow.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        liquidIntensityRow.classList.add('opacity-40', 'pointer-events-none');
+      }
+
+      localStorage.setItem('dz_liquidGlass', enabled);
+      localStorage.setItem('dz_liquidIntensity', intensity);
+    }
+
+    const savedGlass = localStorage.getItem('dz_liquidGlass');
+    if (savedGlass !== null) {
+      liquidGlassToggle.checked = savedGlass === 'true';
+    }
+    const savedIntensity = localStorage.getItem('dz_liquidIntensity');
+    if (savedIntensity !== null) {
+      liquidIntensitySlider.value = savedIntensity;
+    }
+    syncLiquidGlass();
+
+    liquidGlassToggle.addEventListener('change', () => {
+      syncLiquidGlass();
+      haptic('light');
+    });
+
+    liquidIntensitySlider.addEventListener('input', () => {
+      syncLiquidGlass();
     });
 
     // PWA Manifest
