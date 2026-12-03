@@ -65,9 +65,21 @@
     </div>
 
     <!-- Параметры работы -->
-    <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
+    <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3.5">
 
-      <!-- Блок автоматического формирования имени -->
+      <!-- Переключатель вкладок -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <button id="tabAutoBtn" type="button"
+          class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-sky-600 text-white shadow">
+          По шаблону (ДЗ)
+        </button>
+        <button id="tabManualBtn" type="button"
+          class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white">
+          Своё название
+        </button>
+      </div>
+
+      <!-- Вкладка 1: По шаблону -->
       <div id="autoFieldsBlock" class="space-y-3">
         <div class="grid grid-cols-3 gap-2.5">
           <div class="col-span-2">
@@ -114,7 +126,7 @@
         </div>
       </div>
 
-      <!-- Блок ручного ввода названия -->
+      <!-- Вкладка 2: Своё название -->
       <div id="manualFieldsBlock" class="hidden">
         <label class="block text-[11px] font-medium text-slate-400 mb-1">Название файла (без .docx)</label>
         <input id="manualFilenameInput" type="text" placeholder="Например: Конспект_лекции_1"
@@ -122,22 +134,15 @@
       </div>
 
       <!-- Переключатели -->
-      <div class="pt-2 border-t border-slate-800/80 flex flex-col gap-2 text-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <label class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5">
-            <span>Режим «Скан тетради» <span class="text-slate-400 text-xs">(Ч/Б + контраст)</span></span>
-            <input id="scanMode" type="checkbox" class="w-5 h-5 rounded accent-sky-500" />
-          </label>
+      <div class="pt-2.5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+        <label class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5">
+          <span>Режим «Скан тетради» <span class="text-slate-400 text-xs">(Ч/Б + контраст)</span></span>
+          <input id="scanMode" type="checkbox" class="w-5 h-5 rounded accent-sky-500" />
+        </label>
 
-          <label id="headerToggleLabel" class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5">
-            <span>Шапка на 1-й странице</span>
-            <input id="addHeader" type="checkbox" checked class="w-5 h-5 rounded accent-sky-500" />
-          </label>
-        </div>
-
-        <label class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5 pt-1 border-t border-slate-800/50">
-          <span class="text-sky-300 font-medium">Ручной ввод названия файла</span>
-          <input id="manualMode" type="checkbox" class="w-5 h-5 rounded accent-sky-500" />
+        <label id="headerToggleLabel" class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5">
+          <span>Шапка на 1-й странице</span>
+          <input id="addHeader" type="checkbox" checked class="w-5 h-5 rounded accent-sky-500" />
         </label>
       </div>
     </div>
@@ -218,9 +223,10 @@
     manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
     document.head.appendChild(manifestLink);
 
+    const tabAutoBtn = document.getElementById('tabAutoBtn');
+    const tabManualBtn = document.getElementById('tabManualBtn');
     const autoFieldsBlock = document.getElementById('autoFieldsBlock');
     const manualFieldsBlock = document.getElementById('manualFieldsBlock');
-    const manualModeEl = document.getElementById('manualMode');
     const manualFilenameInput = document.getElementById('manualFilenameInput');
     const headerToggleLabel = document.getElementById('headerToggleLabel');
 
@@ -243,6 +249,7 @@
     const generateBtn = document.getElementById('generateBtn');
 
     let images = [];
+    let activeTab = localStorage.getItem('dz_activeTab') || 'auto';
 
     const today = new Date();
     const yyyy = today.getFullYear();
@@ -271,29 +278,49 @@
       }
     }
 
-    function syncManualModeUI() {
-      const isManual = manualModeEl.checked;
-      if (isManual) {
+    function switchTab(tab, focusInput = false) {
+      activeTab = tab;
+      localStorage.setItem('dz_activeTab', tab);
+
+      const activeClasses = ['bg-sky-600', 'text-white', 'shadow'];
+      const inactiveClasses = ['text-slate-400', 'hover:text-white'];
+
+      if (tab === 'manual') {
+        tabManualBtn.classList.add(...activeClasses);
+        tabManualBtn.classList.remove(...inactiveClasses);
+        tabAutoBtn.classList.remove(...activeClasses);
+        tabAutoBtn.classList.add(...inactiveClasses);
+
         autoFieldsBlock.classList.add('hidden');
         manualFieldsBlock.classList.remove('hidden');
         headerToggleLabel.classList.add('hidden');
+        if (focusInput) manualFilenameInput.focus();
       } else {
+        tabAutoBtn.classList.add(...activeClasses);
+        tabAutoBtn.classList.remove(...inactiveClasses);
+        tabManualBtn.classList.remove(...activeClasses);
+        tabManualBtn.classList.add(...inactiveClasses);
+
         autoFieldsBlock.classList.remove('hidden');
         manualFieldsBlock.classList.add('hidden');
         headerToggleLabel.classList.remove('hidden');
       }
+
       updateMeta();
     }
 
-    if (localStorage.getItem('dz_manualMode') === 'true') {
-      manualModeEl.checked = true;
-    }
+    tabAutoBtn.addEventListener('click', () => {
+      if (activeTab !== 'auto') {
+        haptic('light');
+        switchTab('auto');
+      }
+    });
 
-    manualModeEl.addEventListener('change', () => {
-      localStorage.setItem('dz_manualMode', manualModeEl.checked);
-      haptic('light');
-      syncManualModeUI();
-      if (manualModeEl.checked) manualFilenameInput.focus();
+    tabManualBtn.addEventListener('click', () => {
+      if (activeTab !== 'manual') {
+        haptic('light');
+        switchTab('manual', true);
+      }
     });
 
     function getFormattedDate() {
@@ -320,7 +347,7 @@
     }
 
     function buildFilename() {
-      if (manualModeEl.checked) {
+      if (activeTab === 'manual') {
         let raw = manualFilenameInput.value.trim() || 'Документ';
         raw = raw.replace(/\.docx$/i, '').replace(/[\\/:*?"<>|]/g, '_');
         return `${raw}.docx`;
@@ -362,7 +389,7 @@
       setTimeout(() => copyNameBtn.textContent = old, 1200);
     });
 
-    syncManualModeUI();
+    switchTab(activeTab);
 
     cameraBtn.addEventListener('click', () => cameraInput.click());
     galleryBtn.addEventListener('click', () => galleryInput.click());
@@ -588,7 +615,7 @@
         const className = classNameEl.value.trim() || '11Б';
         const dateStr = getFormattedDate();
         const subjectFull = getSubjectFullTitle();
-        const shouldAddHeader = !manualModeEl.checked && addHeaderEl.checked;
+        const shouldAddHeader = activeTab === 'auto' && addHeaderEl.checked;
 
         if (shouldAddHeader) {
           children.push(
