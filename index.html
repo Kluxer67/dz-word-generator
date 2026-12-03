@@ -35,7 +35,7 @@
       background-color: rgba(56, 189, 248, 0.14) !important;
     }
     input, select {
-      font-size: 16px !important; /* Отключает авто-зум на iPhone при фокусе */
+      font-size: 16px !important;
     }
   </style>
 </head>
@@ -66,65 +66,83 @@
 
     <!-- Параметры работы -->
     <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="col-span-2">
-          <label class="block text-[11px] font-medium text-slate-400 mb-1">Фамилия</label>
-          <input id="lastName" type="text" placeholder="Рейндам" autocomplete="family-name"
-            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-500" />
+
+      <!-- Блок автоматического формирования имени -->
+      <div id="autoFieldsBlock" class="space-y-3">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Фамилия</label>
+            <input id="lastName" type="text" placeholder="Рейндам" autocomplete="family-name"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Класс</label>
+            <input id="className" type="text" value="11Б"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-center focus:outline-none focus:border-sky-500" />
+          </div>
         </div>
-        <div>
-          <label class="block text-[11px] font-medium text-slate-400 mb-1">Класс</label>
-          <input id="className" type="text" value="11Б"
-            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-center focus:outline-none focus:border-sky-500" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Предмет</label>
+            <select id="subjectSelect"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-500">
+              <option value="Алгебра">Алгебра</option>
+              <option value="Геометрия">Геометрия</option>
+              <option value="ВиС">Вероятность и статистика (ВиС)</option>
+              <option value="Русский_язык">Русский язык</option>
+              <option value="Химия">Химия</option>
+              <option value="Биология">Биология</option>
+              <option value="Физика">Физика</option>
+              <option value="Английский_язык">Английский язык</option>
+              <option value="Литература">Литература</option>
+              <option value="Обществознание">Обществознание</option>
+              <option value="География">География</option>
+              <option value="История">История</option>
+              <option value="Информатика">Информатика</option>
+              <option value="custom">Свой вариант...</option>
+            </select>
+            <input id="customSubject" type="text" placeholder="Введи название предмета"
+              class="hidden mt-2 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Дата</label>
+            <input id="dateInput" type="date"
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-500" />
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <label class="block text-[11px] font-medium text-slate-400 mb-1">Предмет</label>
-          <select id="subjectSelect"
-            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-500">
-            <option value="Алгебра">Алгебра</option>
-            <option value="Геометрия">Геометрия</option>
-            <option value="ВиС">Вероятность и статистика (ВиС)</option>
-            <option value="Русский_язык">Русский язык</option>
-            <option value="Химия">Химия</option>
-            <option value="Биология">Биология</option>
-            <option value="Физика">Физика</option>
-            <option value="Английский_язык">Английский язык</option>
-            <option value="Литература">Литература</option>
-            <option value="Обществознание">Обществознание</option>
-            <option value="География">География</option>
-            <option value="История">История</option>
-            <option value="Информатика">Информатика</option>
-            <option value="custom">Свой вариант...</option>
-          </select>
-          <input id="customSubject" type="text" placeholder="Введи название предмета"
-            class="hidden mt-2 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-medium text-slate-400 mb-1">Дата</label>
-          <input id="dateInput" type="date"
-            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-500" />
-        </div>
+      <!-- Блок ручного ввода названия -->
+      <div id="manualFieldsBlock" class="hidden">
+        <label class="block text-[11px] font-medium text-slate-400 mb-1">Название файла (без .docx)</label>
+        <input id="manualFilenameInput" type="text" placeholder="Например: Конспект_лекции_1"
+          class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-500" />
       </div>
 
       <!-- Переключатели -->
-      <div class="pt-1 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm">
-        <label class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5">
-          <span>Режим «Скан тетради» <span class="text-slate-400 text-xs">(Ч/Б + контраст)</span></span>
-          <input id="scanMode" type="checkbox" class="w-5 h-5 rounded accent-sky-500" />
-        </label>
+      <div class="pt-2 border-t border-slate-800/80 flex flex-col gap-2 text-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <label class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5">
+            <span>Режим «Скан тетради» <span class="text-slate-400 text-xs">(Ч/Б + контраст)</span></span>
+            <input id="scanMode" type="checkbox" class="w-5 h-5 rounded accent-sky-500" />
+          </label>
 
-        <label class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5">
-          <span>Шапка на 1-й странице</span>
-          <input id="addHeader" type="checkbox" checked class="w-5 h-5 rounded accent-sky-500" />
+          <label id="headerToggleLabel" class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5">
+            <span>Шапка на 1-й странице</span>
+            <input id="addHeader" type="checkbox" checked class="w-5 h-5 rounded accent-sky-500" />
+          </label>
+        </div>
+
+        <label class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5 pt-1 border-t border-slate-800/50">
+          <span class="text-sky-300 font-medium">Ручной ввод названия файла</span>
+          <input id="manualMode" type="checkbox" class="w-5 h-5 rounded accent-sky-500" />
         </label>
       </div>
     </div>
 
-    <!-- Кнопки добавления фото (мобильные + ПК) -->
+    <!-- Кнопки добавления фото -->
     <div id="dropZone" class="bg-slate-900/70 border-2 border-dashed border-slate-700 rounded-2xl p-4 transition">
       <input id="galleryInput" type="file" accept="image/*" multiple class="hidden" />
       <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
@@ -165,7 +183,6 @@
   </div>
 
   <script>
-    // Инициализация Telegram WebApp (если открыто как Mini App)
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     const isTelegramMiniApp = Boolean(tg && tg.initData !== undefined && tg.platform && tg.platform !== 'unknown');
 
@@ -183,7 +200,6 @@
       }
     }
 
-    // Динамический PWA-манифест (позволяет добавить на экран «Домой» на телефоне)
     const manifestData = {
       name: 'Сборка ДЗ в Word',
       short_name: 'ДЗ в Word',
@@ -202,7 +218,12 @@
     manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
     document.head.appendChild(manifestLink);
 
-    // Элементы интерфейса
+    const autoFieldsBlock = document.getElementById('autoFieldsBlock');
+    const manualFieldsBlock = document.getElementById('manualFieldsBlock');
+    const manualModeEl = document.getElementById('manualMode');
+    const manualFilenameInput = document.getElementById('manualFilenameInput');
+    const headerToggleLabel = document.getElementById('headerToggleLabel');
+
     const lastNameEl = document.getElementById('lastName');
     const classNameEl = document.getElementById('className');
     const dateInputEl = document.getElementById('dateInput');
@@ -223,7 +244,6 @@
 
     let images = [];
 
-    // Установка сегодняшней даты и загрузка сохранённых полей
     const today = new Date();
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -237,6 +257,8 @@
     }
 
     if (localStorage.getItem('dz_className')) classNameEl.value = localStorage.getItem('dz_className');
+    if (localStorage.getItem('dz_manualFilename')) manualFilenameInput.value = localStorage.getItem('dz_manualFilename');
+
     if (localStorage.getItem('dz_subject')) {
       const savedSubj = localStorage.getItem('dz_subject') === 'ВИС' ? 'ВиС' : localStorage.getItem('dz_subject');
       const exists = Array.from(subjectSelectEl.options).some(opt => opt.value === savedSubj);
@@ -249,10 +271,35 @@
       }
     }
 
+    function syncManualModeUI() {
+      const isManual = manualModeEl.checked;
+      if (isManual) {
+        autoFieldsBlock.classList.add('hidden');
+        manualFieldsBlock.classList.remove('hidden');
+        headerToggleLabel.classList.add('hidden');
+      } else {
+        autoFieldsBlock.classList.remove('hidden');
+        manualFieldsBlock.classList.add('hidden');
+        headerToggleLabel.classList.remove('hidden');
+      }
+      updateMeta();
+    }
+
+    if (localStorage.getItem('dz_manualMode') === 'true') {
+      manualModeEl.checked = true;
+    }
+
+    manualModeEl.addEventListener('change', () => {
+      localStorage.setItem('dz_manualMode', manualModeEl.checked);
+      haptic('light');
+      syncManualModeUI();
+      if (manualModeEl.checked) manualFilenameInput.focus();
+    });
+
     function getFormattedDate() {
       if (!dateInputEl.value) return 'Дата';
       const [y, m, d] = dateInputEl.value.split('-');
-      return `${d}.${m}.${y}`;
+      return `${d}.${m}`;
     }
 
     function getSubjectForFile() {
@@ -273,6 +320,11 @@
     }
 
     function buildFilename() {
+      if (manualModeEl.checked) {
+        let raw = manualFilenameInput.value.trim() || 'Документ';
+        raw = raw.replace(/\.docx$/i, '').replace(/[\\/:*?"<>|]/g, '_');
+        return `${raw}.docx`;
+      }
       const last = (lastNameEl.value.trim() || 'Фамилия').replace(/\s+/g, '_');
       const cls = (classNameEl.value.trim() || '11Б').replace(/\s+/g, '');
       const dateStr = getFormattedDate();
@@ -284,6 +336,7 @@
       localStorage.setItem('dz_lastName', lastNameEl.value);
       localStorage.setItem('dz_className', classNameEl.value);
       localStorage.setItem('dz_subject', subjectSelectEl.value === 'custom' ? customSubjectEl.value : subjectSelectEl.value);
+      localStorage.setItem('dz_manualFilename', manualFilenameInput.value);
       filenamePreviewEl.textContent = buildFilename();
     }
 
@@ -297,7 +350,7 @@
       updateMeta();
     });
 
-    [lastNameEl, classNameEl, dateInputEl, customSubjectEl].forEach(el => {
+    [lastNameEl, classNameEl, dateInputEl, customSubjectEl, manualFilenameInput].forEach(el => {
       el.addEventListener('input', updateMeta);
     });
 
@@ -309,9 +362,8 @@
       setTimeout(() => copyNameBtn.textContent = old, 1200);
     });
 
-    updateMeta();
+    syncManualModeUI();
 
-    // Кнопки загрузки (Камера / Галерея)
     cameraBtn.addEventListener('click', () => cameraInput.click());
     galleryBtn.addEventListener('click', () => galleryInput.click());
 
@@ -360,7 +412,6 @@
       if (added > 0) haptic('medium');
     }
 
-    // Глобальный Drag & Drop и Paste для ПК
     let dragCounter = 0;
     window.addEventListener('dragenter', (e) => {
       e.preventDefault();
@@ -537,8 +588,9 @@
         const className = classNameEl.value.trim() || '11Б';
         const dateStr = getFormattedDate();
         const subjectFull = getSubjectFullTitle();
+        const shouldAddHeader = !manualModeEl.checked && addHeaderEl.checked;
 
-        if (addHeaderEl.checked) {
+        if (shouldAddHeader) {
           children.push(
             new Paragraph({
               spacing: { after: 200 },
@@ -555,7 +607,7 @@
         }
 
         const maxDocWidth = 650;
-        const maxDocHeightFirstPage = addHeaderEl.checked ? 850 : 940;
+        const maxDocHeightFirstPage = shouldAddHeader ? 850 : 940;
         const maxDocHeightOtherPages = 940;
 
         for (let i = 0; i < images.length; i++) {
@@ -600,7 +652,6 @@
 
         haptic('success');
 
-        // На смартфонах пробуем открыть системное меню «Поделиться» (можно сразу кинуть в ТГ/чат)
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         if (isMobile && navigator.canShare && navigator.canShare({ files: [fileObj] })) {
           try {
@@ -610,7 +661,7 @@
             });
             return;
           } catch (shareErr) {
-            // Если пользователь отменил меню «Поделиться» или WebView заблокировал — скачиваем стандартно
+            // Игнорируем отмену
           }
         }
 
