@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#000000" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ДЗ в Word" />
@@ -13,68 +13,229 @@
   <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
   <style>
     :root {
-      --bg-primary: #0f172a;
-      --bg-secondary: #1e293b;
-      --text-primary: #f8fafc;
-      --accent: #0ea5e9;
+      --ios-bg: #F2F2F7;
+      --ios-card: #FFFFFF;
+      --ios-card-secondary: #E5E5EA;
+      --ios-input: #F2F2F7;
+      --ios-text: #000000;
+      --ios-text-secondary: #8E8E93;
+      --ios-separator: rgba(60, 60, 67, 0.14);
+      --ios-blue: #007AFF;
+      --ios-blue-soft: rgba(0, 122, 255, 0.12);
+      --ios-red: #FF3B30;
+      --ios-red-soft: rgba(255, 59, 48, 0.12);
+      --ios-glass: rgba(249, 249, 249, 0.82);
+      --ios-segment-bg: rgba(118, 118, 128, 0.12);
+      --ios-segment-thumb: #FFFFFF;
+      --ios-switch-off: #E9E9EA;
+      --ios-green: #34C759;
+      --ios-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
     }
+
+    html.dark {
+      --ios-bg: #000000;
+      --ios-card: #1C1C1E;
+      --ios-card-secondary: #2C2C2E;
+      --ios-input: #2C2C2E;
+      --ios-text: #FFFFFF;
+      --ios-text-secondary: #8E8E93;
+      --ios-separator: rgba(84, 84, 88, 0.36);
+      --ios-blue: #0A84FF;
+      --ios-blue-soft: rgba(10, 132, 255, 0.18);
+      --ios-red: #FF453A;
+      --ios-red-soft: rgba(255, 69, 58, 0.18);
+      --ios-glass: rgba(28, 28, 30, 0.82);
+      --ios-segment-bg: rgba(118, 118, 128, 0.24);
+      --ios-segment-thumb: #3A3A3C;
+      --ios-switch-off: #39393D;
+      --ios-green: #30D158;
+      --ios-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--ios-bg);
+      color: var(--ios-text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: contain;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
+
     body.is-tg-app {
       padding-bottom: calc(24px + env(safe-area-inset-bottom));
     }
-    .drop-active {
-      border-color: #38bdf8 !important;
-      background-color: rgba(56, 189, 248, 0.14) !important;
+
+    .ios-card {
+      background-color: var(--ios-card);
+      border-radius: 20px;
+      box-shadow: var(--ios-shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
-    input, select {
+
+    .ios-glass {
+      background-color: var(--ios-glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+
+    .ios-input {
+      background-color: var(--ios-input);
+      color: var(--ios-text);
+      border: 1px solid transparent;
+      border-radius: 12px;
       font-size: 16px !important;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .ios-input:focus {
+      outline: none;
+      border-color: var(--ios-blue);
+    }
+
+    .ios-separator {
+      border-color: var(--ios-separator);
+    }
+
+    .ios-label {
+      color: var(--ios-text-secondary);
+    }
+
+    /* iOS Segmented Control */
+    .ios-segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--ios-segment-bg);
+      border-radius: 11px;
+      padding: 2.5px;
+    }
+
+    .ios-segmented-thumb {
+      position: absolute;
+      top: 2.5px;
+      bottom: 2.5px;
+      left: 2.5px;
+      width: calc(50% - 2.5px);
+      background-color: var(--ios-segment-thumb);
+      border-radius: 9px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+      transition: transform 0.26s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.25s ease;
+      pointer-events: none;
+    }
+
+    .ios-segmented[data-active="manual"] .ios-segmented-thumb {
+      transform: translateX(100%);
+    }
+
+    /* iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 51px;
+      height: 31px;
+      flex-shrink: 0;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .ios-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--ios-switch-off);
+      transition: background-color 0.24s ease;
+      border-radius: 31px;
+    }
+
+    .ios-slider:before {
+      position: absolute;
+      content: "";
+      height: 27px;
+      width: 27px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #FFFFFF;
+      transition: transform 0.24s cubic-bezier(0.25, 1, 0.5, 1);
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    }
+
+    .ios-switch input:checked + .ios-slider {
+      background-color: var(--ios-green);
+    }
+
+    .ios-switch input:checked + .ios-slider:before {
+      transform: translateX(20px);
+    }
+
+    .drop-active {
+      border-color: var(--ios-blue) !important;
+      background-color: var(--ios-blue-soft) !important;
     }
   </style>
 </head>
-<body class="min-h-screen px-3.5 pt-4 md:p-8">
-  <div class="max-w-3xl mx-auto space-y-4">
+<body class="min-h-screen px-4 pt-4 md:p-8">
+  <div class="max-w-2xl mx-auto space-y-4">
 
-    <!-- Верхняя шапка приложения -->
-    <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 shadow-sm">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">📄</span>
-          <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">Сборка ДЗ в Word</h1>
+    <!-- Верхний заголовок в стиле iOS Large Title + переключатель темы -->
+    <div class="px-1 pt-1">
+      <div class="flex items-center justify-between gap-3 mb-3">
+        <div>
+          <h1 class="text-[26px] font-bold tracking-tight leading-tight">Сборка ДЗ</h1>
+          <p id="pageCounter" class="text-[13px] font-medium ios-label mt-0.5">0 листов выбрано</p>
         </div>
-        <span id="pageCounter" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">
-          0 листов
-        </span>
+
+        <button id="themeToggleBtn" type="button" aria-label="Переключить тему"
+          class="ios-card px-3 py-2 flex items-center gap-2 text-[13px] font-semibold active:scale-95 transition">
+          <span id="themeIcon" class="flex items-center justify-center"></span>
+          <span id="themeLabel">Тёмная</span>
+        </button>
       </div>
-      <div class="bg-slate-950/90 border border-slate-800 px-3 py-2 rounded-xl flex items-center justify-between gap-2">
-        <span id="filenamePreview" class="text-xs font-mono text-sky-400 truncate">
-          Фамилия_11Б_Дата_Алгебра.docx
-        </span>
-        <button id="copyNameBtn" type="button" title="Скопировать имя файла"
-          class="shrink-0 text-xs px-2 py-1 rounded-lg bg-slate-800 active:bg-slate-700 text-slate-300">
+
+      <!-- Плашка предпросмотра имени файла -->
+      <div class="ios-card px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+            style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <span id="filenamePreview" class="text-[13px] font-mono truncate" style="color: var(--ios-blue);">
+            Фамилия_11Б_Дата_Алгебра.docx
+          </span>
+        </div>
+
+        <button id="copyNameBtn" type="button"
+          class="shrink-0 text-[12px] font-semibold px-2.5 py-1.5 rounded-lg active:opacity-70 transition"
+          style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
           Копировать
         </button>
       </div>
     </div>
 
-    <!-- Параметры работы -->
-    <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3.5">
+    <!-- Группа настроек (iOS Inset Grouped) -->
+    <div class="ios-card p-4 space-y-4">
 
-      <!-- Переключатель вкладок -->
-      <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+      <!-- iOS Segmented Control -->
+      <div id="segmentedControl" class="ios-segmented" data-active="auto">
+        <div class="ios-segmented-thumb"></div>
         <button id="tabAutoBtn" type="button"
-          class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition bg-sky-600 text-white shadow">
+          class="relative z-10 py-1.5 px-3 text-[13px] font-semibold transition-colors">
           По шаблону (ДЗ)
         </button>
         <button id="tabManualBtn" type="button"
-          class="py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-400 hover:text-white">
+          class="relative z-10 py-1.5 px-3 text-[13px] font-semibold transition-colors">
           Своё название
         </button>
       </div>
@@ -83,22 +244,21 @@
       <div id="autoFieldsBlock" class="space-y-3">
         <div class="grid grid-cols-3 gap-2.5">
           <div class="col-span-2">
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Фамилия</label>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Фамилия</label>
             <input id="lastName" type="text" placeholder="Рейндам" autocomplete="family-name"
-              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-500" />
+              class="ios-input w-full px-3.5 py-2.5" />
           </div>
           <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Класс</label>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Класс</label>
             <input id="className" type="text" value="11Б"
-              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-center focus:outline-none focus:border-sky-500" />
+              class="ios-input w-full px-3 py-2.5 text-center" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Предмет</label>
-            <select id="subjectSelect"
-              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-500">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Предмет</label>
+            <select id="subjectSelect" class="ios-input w-full px-3.5 py-2.5">
               <option value="Алгебра">Алгебра</option>
               <option value="Геометрия">Геометрия</option>
               <option value="ВиС">Вероятность и статистика (ВиС)</option>
@@ -116,59 +276,77 @@
               <option value="custom">Свой вариант...</option>
             </select>
             <input id="customSubject" type="text" placeholder="Введи название предмета"
-              class="hidden mt-2 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-sky-500" />
+              class="hidden mt-2 ios-input w-full px-3.5 py-2.5" />
           </div>
 
           <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Дата</label>
-            <input id="dateInput" type="date"
-              class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-500" />
+            <label class="block text-[11px] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Дата</label>
+            <input id="dateInput" type="date" class="ios-input w-full px-3.5 py-2.5" />
           </div>
         </div>
       </div>
 
       <!-- Вкладка 2: Своё название -->
       <div id="manualFieldsBlock" class="hidden">
-        <label class="block text-[11px] font-medium text-slate-400 mb-1">Название файла (без .docx)</label>
+        <label class="block text-[11px] font-semibold uppercase tracking-wider ios-label mb-1 px-0.5">Название файла (без .docx)</label>
         <input id="manualFilenameInput" type="text" placeholder="Например: Конспект_лекции_1"
-          class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-sky-500" />
+          class="ios-input w-full px-3.5 py-2.5" />
       </div>
 
-      <!-- Переключатели -->
-      <div class="pt-2.5 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
-        <label class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5">
-          <span>Режим «Скан тетради» <span class="text-slate-400 text-xs">(Ч/Б + контраст)</span></span>
-          <input id="scanMode" type="checkbox" class="w-5 h-5 rounded accent-sky-500" />
-        </label>
+      <!-- Переключатели с iOS тумблерами -->
+      <div class="pt-2 border-t ios-separator divide-y ios-separator">
+        <div class="flex items-center justify-between py-2.5">
+          <div>
+            <div class="text-[15px] font-medium">Скан тетради</div>
+            <div class="text-[12px] ios-label">Ч/Б режим и повышение контраста</div>
+          </div>
+          <label class="ios-switch">
+            <input id="scanMode" type="checkbox" />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
 
-        <label id="headerToggleLabel" class="flex items-center justify-between sm:justify-start gap-2.5 cursor-pointer select-none py-0.5">
-          <span>Шапка на 1-й странице</span>
-          <input id="addHeader" type="checkbox" checked class="w-5 h-5 rounded accent-sky-500" />
-        </label>
+        <div id="headerToggleRow" class="flex items-center justify-between pt-2.5">
+          <div>
+            <div class="text-[15px] font-medium">Шапка на 1-й странице</div>
+            <div class="text-[12px] ios-label">Предмет, фамилия, класс и дата</div>
+          </div>
+          <label class="ios-switch">
+            <input id="addHeader" type="checkbox" checked />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
       </div>
     </div>
 
-    <!-- Кнопки добавления фото -->
-    <div id="dropZone" class="bg-slate-900/70 border-2 border-dashed border-slate-700 rounded-2xl p-4 transition">
+    <!-- Зона добавления фотографий -->
+    <div id="dropZone" class="ios-card border-2 border-dashed ios-separator p-4 transition">
       <input id="galleryInput" type="file" accept="image/*" multiple class="hidden" />
       <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
 
       <div class="grid grid-cols-2 gap-2.5">
         <button id="cameraBtn" type="button"
-          class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-white font-medium text-sm border border-slate-700 transition">
-          <span class="text-lg">📷</span>
-          <span>Сфоткать</span>
+          class="flex items-center justify-center gap-2 py-3 px-3 rounded-[14px] font-semibold text-[15px] active:scale-[0.98] transition"
+          style="background-color: var(--ios-input); color: var(--ios-text);">
+          <svg class="w-5 h-5" style="color: var(--ios-blue);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Камера</span>
         </button>
 
         <button id="galleryBtn" type="button"
-          class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 active:scale-[0.98] text-sky-300 font-medium text-sm border border-sky-500/40 transition">
-          <span class="text-lg">🖼️</span>
-          <span>Из галереи</span>
+          class="flex items-center justify-center gap-2 py-3 px-3 rounded-[14px] font-semibold text-[15px] active:scale-[0.98] transition"
+          style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>Галерея</span>
         </button>
       </div>
 
-      <p class="hidden sm:block text-center text-xs text-slate-400 mt-2.5 pointer-events-none">
-        На ПК можно просто перетащить файлы в окно или вставить через Ctrl+V
+      <p class="hidden sm:block text-center text-[12px] ios-label mt-2.5 pointer-events-none">
+        Перетащите фотографии сюда или вставьте из буфера через Ctrl+V
       </p>
     </div>
 
@@ -177,12 +355,13 @@
 
   </div>
 
-  <!-- Нижняя фиксированная панель для браузера / PWA -->
+  <!-- Нижняя полупрозрачная iOS панель -->
   <div id="bottomBar"
-    class="fixed bottom-0 left-0 right-0 bg-slate-950/90 backdrop-blur-md border-t border-slate-800 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] z-40">
-    <div class="max-w-3xl mx-auto flex gap-2.5">
+    class="ios-glass fixed bottom-0 left-0 right-0 border-t ios-separator px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] z-40">
+    <div class="max-w-2xl mx-auto">
       <button id="generateBtn" type="button" disabled
-        class="flex-1 py-3.5 px-5 rounded-xl font-semibold text-white bg-sky-600 hover:bg-sky-500 active:scale-[0.99] disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed transition shadow-lg shadow-sky-950/50 text-base">
+        class="w-full py-3.5 px-5 rounded-[14px] font-semibold text-white active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed transition text-[16px]"
+        style="background-color: var(--ios-blue);">
         Создать Word (.docx)
       </button>
     </div>
@@ -206,15 +385,57 @@
       }
     }
 
+    // Управление светлой и тёмной темой
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+    const metaThemeColor = document.getElementById('metaThemeColor');
+
+    const sunSvg = `<svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`;
+    const moonSvg = `<svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>`;
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      themeIcon.innerHTML = isDark ? moonSvg : sunSvg;
+      themeLabel.textContent = isDark ? 'Тёмная' : 'Светлая';
+      metaThemeColor.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
+
+      if (isTelegramMiniApp) {
+        const bgHex = isDark ? '#000000' : '#F2F2F7';
+        if (tg.setHeaderColor) tg.setHeaderColor(bgHex);
+        if (tg.setBackgroundColor) tg.setBackgroundColor(bgHex);
+      }
+    }
+
+    function getInitialTheme() {
+      const saved = localStorage.getItem('dz_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+      if (isTelegramMiniApp && tg.colorScheme) return tg.colorScheme;
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light';
+      return 'dark';
+    }
+
+    let currentTheme = getInitialTheme();
+    applyTheme(currentTheme);
+
+    themeToggleBtn.addEventListener('click', () => {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('dz_theme', currentTheme);
+      applyTheme(currentTheme);
+      haptic('light');
+    });
+
+    // PWA Manifest
     const manifestData = {
       name: 'Сборка ДЗ в Word',
       short_name: 'ДЗ в Word',
       start_url: '.',
       display: 'standalone',
-      background_color: '#0f172a',
-      theme_color: '#0f172a',
+      background_color: '#000000',
+      theme_color: '#000000',
       icons: [{
-        src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="%230ea5e9"/><text x="50" y="67" font-size="54" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="bold">W</text></svg>',
+        src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="%23007AFF"/><text x="50" y="67" font-size="54" text-anchor="middle" fill="white" font-family="sans-serif" font-weight="bold">W</text></svg>',
         sizes: '192x192',
         type: 'image/svg+xml'
       }]
@@ -224,12 +445,14 @@
     manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
     document.head.appendChild(manifestLink);
 
+    // Элементы интерфейса
+    const segmentedControl = document.getElementById('segmentedControl');
     const tabAutoBtn = document.getElementById('tabAutoBtn');
     const tabManualBtn = document.getElementById('tabManualBtn');
     const autoFieldsBlock = document.getElementById('autoFieldsBlock');
     const manualFieldsBlock = document.getElementById('manualFieldsBlock');
     const manualFilenameInput = document.getElementById('manualFilenameInput');
-    const headerToggleLabel = document.getElementById('headerToggleLabel');
+    const headerToggleRow = document.getElementById('headerToggleRow');
 
     const lastNameEl = document.getElementById('lastName');
     const classNameEl = document.getElementById('className');
@@ -282,29 +505,21 @@
     function switchTab(tab, focusInput = false) {
       activeTab = tab;
       localStorage.setItem('dz_activeTab', tab);
-
-      const activeClasses = ['bg-sky-600', 'text-white', 'shadow'];
-      const inactiveClasses = ['text-slate-400', 'hover:text-white'];
+      segmentedControl.setAttribute('data-active', tab);
 
       if (tab === 'manual') {
-        tabManualBtn.classList.add(...activeClasses);
-        tabManualBtn.classList.remove(...inactiveClasses);
-        tabAutoBtn.classList.remove(...activeClasses);
-        tabAutoBtn.classList.add(...inactiveClasses);
-
+        tabManualBtn.style.color = 'var(--ios-text)';
+        tabAutoBtn.style.color = 'var(--ios-text-secondary)';
         autoFieldsBlock.classList.add('hidden');
         manualFieldsBlock.classList.remove('hidden');
-        headerToggleLabel.classList.add('hidden');
+        headerToggleRow.classList.add('hidden');
         if (focusInput) manualFilenameInput.focus();
       } else {
-        tabAutoBtn.classList.add(...activeClasses);
-        tabAutoBtn.classList.remove(...inactiveClasses);
-        tabManualBtn.classList.remove(...activeClasses);
-        tabManualBtn.classList.add(...inactiveClasses);
-
+        tabAutoBtn.style.color = 'var(--ios-text)';
+        tabManualBtn.style.color = 'var(--ios-text-secondary)';
         autoFieldsBlock.classList.remove('hidden');
         manualFieldsBlock.classList.add('hidden');
-        headerToggleLabel.classList.remove('hidden');
+        headerToggleRow.classList.remove('hidden');
       }
 
       updateMeta();
@@ -389,7 +604,7 @@
       navigator.clipboard?.writeText(buildFilename());
       haptic('light');
       const old = copyNameBtn.textContent;
-      copyNameBtn.textContent = 'Готово!';
+      copyNameBtn.textContent = 'Готово';
       setTimeout(() => copyNameBtn.textContent = old, 1200);
     });
 
@@ -509,7 +724,7 @@
     function syncMainActionButton() {
       const hasImages = images.length > 0;
       generateBtn.disabled = !hasImages;
-      pageCounterEl.textContent = pluralLists(images.length);
+      pageCounterEl.textContent = hasImages ? `${pluralLists(images.length)} выбрано` : '0 листов выбрано';
 
       if (isTelegramMiniApp && tg.MainButton) {
         if (hasImages) {
@@ -528,27 +743,33 @@
 
       images.forEach((img, idx) => {
         const card = document.createElement('div');
-        card.className = 'bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2.5';
+        card.className = 'ios-card p-3 flex flex-col gap-2.5';
 
         const filterStyle = scanModeEl.checked ? 'grayscale(100%) contrast(155%) brightness(108%)' : 'none';
 
         card.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-sky-400">Лист ${idx + 1}</span>
+            <span class="text-[12px] font-semibold px-2.5 py-1 rounded-lg"
+              style="background-color: var(--ios-blue-soft); color: var(--ios-blue);">Лист ${idx + 1}</span>
             <div class="flex gap-1.5">
               <button onclick="moveImage(${idx}, -1)" aria-label="Вверх"
-                class="w-9 h-9 flex items-center justify-center bg-slate-800 active:bg-slate-700 rounded-xl text-sm ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">↑</button>
+                style="background-color: var(--ios-input);"
+                class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-sm font-medium ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">↑</button>
               <button onclick="moveImage(${idx}, 1)" aria-label="Вниз"
-                class="w-9 h-9 flex items-center justify-center bg-slate-800 active:bg-slate-700 rounded-xl text-sm ${idx === images.length - 1 ? 'opacity-30 pointer-events-none' : ''}">↓</button>
+                style="background-color: var(--ios-input);"
+                class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-sm font-medium ${idx === images.length - 1 ? 'opacity-30 pointer-events-none' : ''}">↓</button>
               <button onclick="rotateImage(${idx})" aria-label="Повернуть"
-                class="w-9 h-9 flex items-center justify-center bg-slate-800 active:bg-slate-700 rounded-xl text-base">↻</button>
+                style="background-color: var(--ios-input);"
+                class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-base">↻</button>
               <button onclick="removeImage(${idx})" aria-label="Удалить"
-                class="w-9 h-9 flex items-center justify-center bg-red-950/70 active:bg-red-900 text-red-300 rounded-xl text-sm">✕</button>
+                style="background-color: var(--ios-red-soft); color: var(--ios-red);"
+                class="w-8 h-8 flex items-center justify-center active:opacity-70 rounded-xl text-xs font-bold">✕</button>
             </div>
           </div>
-          <div class="h-64 sm:h-56 bg-slate-950 rounded-xl overflow-hidden flex items-center justify-center p-2">
+          <div class="h-64 sm:h-56 rounded-[14px] overflow-hidden flex items-center justify-center p-2"
+            style="background-color: var(--ios-input);">
             <img src="${img.dataUrl}" style="transform: rotate(${img.rotation}deg); filter: ${filterStyle};"
-              class="max-h-full max-w-full object-contain transition-transform duration-200" />
+              class="max-h-full max-w-full object-contain transition-transform duration-200 rounded-md" />
           </div>
         `;
         previewGrid.appendChild(card);
