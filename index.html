@@ -52,9 +52,10 @@
       --ios-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
       --glass-intensity: 0.65;
       --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      --calendar-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2.5'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
     }
 
-    /* Тёмная тема: Мягкий графит (macOS / Apple Graphite) */
+    /* Тёмная тема: Мягкий графит */
     html.dark {
       --ios-bg: #121316;
       --ios-card: #1C1E23;
@@ -76,6 +77,7 @@
       --ios-green: #30D158;
       --ios-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
       --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2398989F' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      --calendar-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%2398989F' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2.5'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -103,6 +105,44 @@
     .break-all { word-break: break-all; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
+    /* Тост-уведомление в стиле iOS */
+    .ios-toast {
+      position: fixed;
+      top: calc(0.85rem + env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -140%);
+      z-index: 120;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      max-width: calc(100vw - 2rem);
+      padding: 0.6rem 1rem;
+      border-radius: 999px;
+      background: var(--ios-drawer-bg);
+      border: 1px solid var(--ios-card-border);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ios-text);
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .ios-toast.is-visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+    .toast-dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--ios-green);
+    }
+    .ios-toast.is-error .toast-dot { background: var(--ios-red); }
+
     /* Макет */
     .app-shell { max-width: 1480px; margin: 0 auto; position: relative; z-index: 10; }
     .app-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0 0.25rem 1rem; }
@@ -124,7 +164,7 @@
       .right-col::-webkit-scrollbar-thumb { background: var(--ios-separator); border-radius: 999px; }
     }
 
-    /* Карточки с тонкой границей для графитовой темы */
+    /* Карточки */
     .ios-card {
       background-color: var(--ios-card);
       border: 1px solid var(--ios-card-border);
@@ -168,7 +208,7 @@
       background: var(--ios-blue-soft); color: var(--ios-blue);
     }
 
-    /* Поля ввода и кастомная стрелочка у select */
+    /* Поля ввода, select и date с симметричными иконками */
     .field-label {
       display: block; font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
       letter-spacing: 0.04em; color: var(--ios-text-secondary); margin-bottom: 0.25rem; padding: 0 0.15rem;
@@ -188,6 +228,28 @@
       background-repeat: no-repeat;
       background-position: right 0.9rem center;
       background-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    input[type="date"].ios-input {
+      position: relative;
+      padding-right: 2.35rem;
+      background-image: var(--calendar-icon);
+      background-repeat: no-repeat;
+      background-position: right 0.9rem center;
+      background-size: 0.9rem;
+      cursor: pointer;
+    }
+    input[type="date"].ios-input::-webkit-calendar-picker-indicator {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 2.4rem;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
       cursor: pointer;
     }
 
@@ -368,7 +430,7 @@
     .preview-grid { display: grid; grid-template-columns: 1fr; gap: 0.85rem; padding-bottom: 0.5rem; }
     @media (min-width: 640px) { .preview-grid { grid-template-columns: 1fr 1fr; } }
 
-    /* Карточка страницы + Drag & Drop + Клик для полноэкранного просмотра */
+    /* Карточка страницы + Drag & Drop + Клик на полный экран */
     .page-card {
       padding: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem;
       cursor: grab; touch-action: pan-y; user-select: none;
@@ -470,6 +532,12 @@
   </style>
 </head>
 <body>
+  <!-- Тост-уведомление -->
+  <div id="iosToast" class="ios-toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastText">Готово</span>
+  </div>
+
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
 
   <!-- Полноэкранный просмотр листа по клику -->
@@ -556,6 +624,13 @@
           </div>
           <label class="ios-switch"><input id="addHeader" type="checkbox" /><span class="ios-slider"></span></label>
         </div>
+        <div class="setting-row divider-top">
+          <div>
+            <div style="font-size:0.94rem;font-weight:500;">Очищать после сборки</div>
+            <div class="app-subtitle">Убирать листы после создания файла</div>
+          </div>
+          <label class="ios-switch"><input id="autoClearAfterBuild" type="checkbox" /><span class="ios-slider"></span></label>
+        </div>
       </div>
     </div>
   </aside>
@@ -619,7 +694,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
-            <span id="filenamePreview" class="file-name-text truncate">Фамилия_11Б_Дата_Алгебра.docx</span>
+            <span id="filenamePreview" class="file-name-text truncate">Фамилия_10А_Дата_Алгебра.docx</span>
           </div>
           <button id="copyNameBtn" type="button" class="copy-btn">Копировать</button>
         </div>
@@ -635,11 +710,11 @@
             <div class="grid-3">
               <div>
                 <label class="field-label" for="lastName">Фамилия</label>
-                <input id="lastName" type="text" placeholder="Рейндам" autocomplete="family-name" class="ios-input" />
+                <input id="lastName" type="text" placeholder="Иванов" autocomplete="family-name" class="ios-input" />
               </div>
               <div>
                 <label class="field-label" for="className">Класс</label>
-                <input id="className" type="text" value="11Б" class="ios-input text-center" />
+                <input id="className" type="text" value="10А" class="ios-input text-center" />
               </div>
             </div>
 
@@ -727,7 +802,6 @@
           <p class="drop-hint">Перетащите фото или PDF в окно, либо вставьте через Ctrl+V</p>
         </div>
 
-        <!-- Панель быстрой очистки листов (появляется, когда есть фото) -->
         <div id="listToolbar" class="ios-card list-toolbar hidden">
           <span id="toolbarCountText" style="font-size:0.78rem;font-weight:600;color:var(--ios-text-secondary);">Добавлено: 0 листов</span>
           <button id="clearAllPagesBtn" type="button" class="clear-list-btn">Очистить всё</button>
@@ -766,6 +840,18 @@
       if (isTgApp && tg.HapticFeedback) {
         type === 'success' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.impactOccurred(type);
       }
+    }
+
+    // Тост-уведомления в стиле iOS
+    const iosToast = $('iosToast'), toastText = $('toastText');
+    let toastTimer = null;
+
+    function showToast(message, isError = false) {
+      toastText.textContent = message;
+      iosToast.classList.toggle('is-error', isError);
+      iosToast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => iosToast.classList.remove('is-visible'), 2400);
     }
 
     // Ленивая загрузка внешних библиотек
@@ -942,7 +1028,8 @@
     const formatDocxBtn = $('formatDocxBtn'), formatPdfBtn = $('formatPdfBtn'), formatHint = $('formatHint');
     const lastNameEl = $('lastName'), classNameEl = $('className'), dateInputEl = $('dateInput');
     const subjectSelectEl = $('subjectSelect'), customSubjectEl = $('customSubject');
-    const scanModeEl = $('scanMode'), addHeaderEl = $('addHeader'), filenamePreviewEl = $('filenamePreview');
+    const scanModeEl = $('scanMode'), addHeaderEl = $('addHeader'), autoClearAfterBuildEl = $('autoClearAfterBuild');
+    const filenamePreviewEl = $('filenamePreview');
     const copyNameBtn = $('copyNameBtn'), pageCounterEl = $('pageCounter'), dropZone = $('dropZone');
     const galleryInput = $('galleryInput'), cameraInput = $('cameraInput'), emptyState = $('emptyState');
     const listToolbar = $('listToolbar'), toolbarCountText = $('toolbarCountText'), clearAllPagesBtn = $('clearAllPagesBtn');
@@ -1002,7 +1089,10 @@
 
     scanModeEl.checked = localStorage.getItem('dz_scanMode') === 'true';
     addHeaderEl.checked = localStorage.getItem('dz_addHeader') === 'true';
+    autoClearAfterBuildEl.checked = localStorage.getItem('dz_autoClearAfterBuild') === 'true';
+
     addHeaderEl.addEventListener('change', () => { localStorage.setItem('dz_addHeader', addHeaderEl.checked); haptic('light'); });
+    autoClearAfterBuildEl.addEventListener('change', () => { localStorage.setItem('dz_autoClearAfterBuild', autoClearAfterBuildEl.checked); haptic('light'); });
 
     const today = new Date();
     dateInputEl.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -1072,7 +1162,7 @@
         return `${raw}.${ext}`;
       }
       const last = (lastNameEl.value.trim() || 'Фамилия').replace(/\s+/g, '_');
-      const cls = (classNameEl.value.trim() || '11Б').replace(/\s+/g, '');
+      const cls = (classNameEl.value.trim() || '10А').replace(/\s+/g, '');
       const subj = subjectSelectEl.value === 'custom' ? (customSubjectEl.value.trim() || 'Предмет').replace(/\s+/g, '_') : subjectSelectEl.value;
       return `${last}_${cls}_${getFormattedDate()}_${subj}.${ext}`;
     }
@@ -1097,8 +1187,7 @@
     copyNameBtn.addEventListener('click', () => {
       navigator.clipboard?.writeText(buildFilename());
       haptic('light');
-      copyNameBtn.textContent = 'Готово';
-      setTimeout(() => copyNameBtn.textContent = 'Копировать', 1200);
+      showToast('Имя файла скопировано');
     });
 
     switchTab(activeTab);
@@ -1125,11 +1214,12 @@
         images = [];
         haptic('medium');
         renderPreviews();
+        showToast('Все листы удалены');
       }
     });
 
     // ==========================================
-    // ЗАГРУЗКА ФОТО И PDF-СТРАНИЦ ПО ПОРЯДКУ
+    // ЗАГРУЗКА ФОТО (С УМНОЙ СОРТИРОВКОЙ ПО ИМЕНИ) И PDF
     // ==========================================
     $('cameraBtn').addEventListener('click', () => cameraInput.click());
     $('galleryBtn').addEventListener('click', () => galleryInput.click());
@@ -1177,7 +1267,9 @@
     }
 
     async function handleFiles(fileList) {
-      const files = Array.from(fileList);
+      const files = Array.from(fileList).sort((a, b) =>
+        (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' })
+      );
       if (!files.length) return;
 
       let addedAny = false;
@@ -1197,7 +1289,7 @@
               renderPreviews();
             }
           } catch (err) {
-            alert('Не удалось прочитать PDF: ' + err.message);
+            showToast('Не удалось прочитать PDF: ' + err.message, true);
             syncMainActionButton();
           }
         } else if (isImg) {
@@ -1423,6 +1515,7 @@
       tx.objectStore(STORE_NAME).clear();
       await new Promise(r => tx.oncomplete = r);
       haptic('medium'); renderHistoryList(); updateHistoryBadge();
+      showToast('История очищена');
     });
 
     function restoreHistoryToEditor(rec) {
@@ -1436,6 +1529,7 @@
       closeAllDrawers();
       renderPreviews();
       haptic('success');
+      showToast('Листы загружены в редактор');
     }
 
     function formatSize(b) {
@@ -1583,8 +1677,8 @@
       if (isTgApp && tg.MainButton) { tg.MainButton.showProgress(); tg.MainButton.disable(); }
 
       try {
-        const last = lastNameEl.value.trim() || 'Рейндам';
-        const cls = classNameEl.value.trim() || '11Б';
+        const last = lastNameEl.value.trim() || 'Иванов';
+        const cls = classNameEl.value.trim() || '10А';
         const dateStr = getFormattedDate();
         const subj = getSubjectFullTitle();
         const addHdr = activeTab === 'auto' && addHeaderEl.checked;
@@ -1652,9 +1746,16 @@
 
         await saveToHistory({ id: Date.now(), filename, format: selectedFormat, pageCount: pages.length, size: blob.size, createdAt: Date.now(), pages: pages.map(p => p.dataUrl), blob });
         haptic('success');
+        showToast(`${selectedFormat.toUpperCase()} собран (${formatSize(blob.size)})`);
+
+        if (autoClearAfterBuildEl.checked) {
+          images = [];
+          renderPreviews();
+        }
+
         await triggerDownload(blob, filename);
       } catch (err) {
-        alert('Ошибка при сборке файла: ' + err.message);
+        showToast('Ошибка: ' + err.message, true);
       } finally {
         syncMainActionButton();
         if (isTgApp && tg.MainButton) { tg.MainButton.hideProgress(); tg.MainButton.enable(); }
