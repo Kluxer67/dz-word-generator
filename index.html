@@ -824,9 +824,11 @@
   </div>
 
   <script>
+    const BOT_WORKER_URL = 'https://shrill-pond-333d.svatoslav20092022.workers.dev';
+
     const $ = (id) => document.getElementById(id);
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    const isTgApp = Boolean(tg && tg.initData !== undefined && tg.platform && tg.platform !== 'unknown');
+    const isTgApp = Boolean(tg && tg.initData && tg.platform && tg.platform !== 'unknown');
 
     if (isTgApp) {
       tg.ready();
@@ -850,7 +852,7 @@
       iosToast.classList.toggle('is-error', isError);
       iosToast.classList.add('is-visible');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => iosToast.classList.remove('is-visible'), 2400);
+      toastTimer = setTimeout(() => iosToast.classList.remove('is-visible'), 2600);
     }
 
     // Ленивая загрузка внешних библиотек
@@ -1550,7 +1552,27 @@
       historyBadge.classList.toggle('hidden', !items.length);
     }
 
-    async function triggerDownload(blob, filename) {
+    // Отправка файла в личку через Cloudflare Worker (внутри Telegram) или обычное скачивание
+    async function sendOrDownloadFile(blob, filename) {
+      if (isTgApp && tg.initData && BOT_WORKER_URL) {
+        try {
+          const form = new FormData();
+          form.append('initData', tg.initData);
+          form.append('file', blob, filename);
+
+          const res = await fetch(BOT_WORKER_URL, { method: 'POST', body: form });
+          const data = await res.json();
+
+          if (data.ok) {
+            showToast('Файл отправлен в чат с ботом');
+            return;
+          }
+          throw new Error(data.error || 'Ошибка отправки в Telegram');
+        } catch (err) {
+          showToast('Не удалось отправить боту, скачиваем локально...', true);
+        }
+      }
+
       const fileObj = new File([blob], filename, { type: blob.type });
       if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && navigator.canShare?.({ files: [fileObj] })) {
         try { await navigator.share({ files: [fileObj], title: filename }); return; } catch (e) {}
@@ -1582,8 +1604,11 @@
       if (currentModalRecord) restoreHistoryToEditor(currentModalRecord);
     });
 
-    $('modalDownloadBtn').addEventListener('click', () => {
-      if (currentModalRecord?.blob) { haptic('success'); triggerDownload(currentModalRecord.blob, currentModalRecord.filename); }
+    $('modalDownloadBtn').addEventListener('click', async () => {
+      if (currentModalRecord?.blob) {
+        haptic('success');
+        await sendOrDownloadFile(currentModalRecord.blob, currentModalRecord.filename);
+      }
     });
 
     async function renderHistoryList() {
@@ -1622,7 +1647,10 @@
         card.querySelector('[data-del]').addEventListener('click', () => deleteHistoryItem(item.id));
         card.querySelector('[data-view]').addEventListener('click', () => openHistoryPreview(item));
         card.querySelector('[data-edit]').addEventListener('click', () => restoreHistoryToEditor(item));
-        card.querySelector('[data-dl]').addEventListener('click', () => { haptic('success'); triggerDownload(item.blob, item.filename); });
+        card.querySelector('[data-dl]').addEventListener('click', async () => {
+          haptic('success');
+          await sendOrDownloadFile(item.blob, item.filename);
+        });
         historyListEl.appendChild(card);
       });
     }
@@ -1749,14 +1777,17 @@
 
         await saveToHistory({ id: Date.now(), filename, format: selectedFormat, pageCount: pages.length, size: blob.size, createdAt: Date.now(), pages: pages.map(p => p.dataUrl), blob });
         haptic('success');
-        showToast(`${selectedFormat.toUpperCase()} собран (${formatSize(blob.size)})`);
+
+        if (!isTgApp) {
+          showToast(`${selectedFormat.toUpperCase()} собран (${formatSize(blob.size)})`);
+        }
 
         if (autoClearAfterBuildEl.checked) {
           images = [];
           renderPreviews();
         }
 
-        await triggerDownload(blob, filename);
+        await sendOrDownloadFile(blob, filename);
       } catch (err) {
         showToast('Ошибка: ' + err.message, true);
       } finally {
