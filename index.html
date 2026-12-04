@@ -28,7 +28,7 @@
     })();
   </script>
 
-  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --ios-bg: #F2F2F7;
@@ -104,7 +104,7 @@
     .break-all { word-break: break-all; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    /* Тост-уведомление в стиле iOS */
+    /* Тост-уведомление */
     .ios-toast {
       position: fixed;
       top: calc(0.85rem + env(safe-area-inset-top));
@@ -129,17 +129,8 @@
       opacity: 0;
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
     }
-    .ios-toast.is-visible {
-      transform: translate(-50%, 0);
-      opacity: 1;
-    }
-    .toast-dot {
-      width: 0.55rem;
-      height: 0.55rem;
-      border-radius: 50%;
-      flex-shrink: 0;
-      background: var(--ios-green);
-    }
+    .ios-toast.is-visible { transform: translate(-50%, 0); opacity: 1; }
+    .toast-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; flex-shrink: 0; background: var(--ios-green); }
     .ios-toast.is-error .toast-dot { background: var(--ios-red); }
 
     /* Макет */
@@ -207,7 +198,7 @@
       background: var(--ios-blue-soft); color: var(--ios-blue);
     }
 
-    /* Поля ввода, select и date */
+    /* Поля ввода */
     .field-label {
       display: block; font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
       letter-spacing: 0.04em; color: var(--ios-text-secondary); margin-bottom: 0.25rem; padding: 0 0.15rem;
@@ -240,20 +231,12 @@
       cursor: pointer;
     }
     input[type="date"].ios-input::-webkit-calendar-picker-indicator {
-      position: absolute;
-      right: 0;
-      top: 0;
-      bottom: 0;
-      width: 2.4rem;
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      opacity: 0;
-      cursor: pointer;
+      position: absolute; right: 0; top: 0; bottom: 0;
+      width: 2.4rem; height: 100%; margin: 0; padding: 0;
+      opacity: 0; cursor: pointer;
     }
 
     .text-center { text-align: center; }
-
     .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 0.6rem; }
     .grid-2-sm { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
     @media (min-width: 640px) { .grid-2-sm { grid-template-columns: 1fr 1fr; } }
@@ -297,7 +280,7 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
     }
 
-    /* Объёмное Liquid Glass */
+    /* Liquid Glass */
     body.liquid-glass-on .ios-segmented {
       background: rgba(120, 120, 128, calc(0.10 + var(--glass-intensity) * 0.14));
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, calc(0.06 + var(--glass-intensity) * 0.12));
@@ -414,32 +397,24 @@
     }
     @media (min-width: 1024px) { .empty-state { display: flex; } }
 
-    .list-toolbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
-      padding: 0.55rem 0.85rem;
-    }
+    .list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0.85rem; }
     .clear-list-btn {
       font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.7rem; border-radius: 0.6rem;
       background: var(--ios-red-soft); color: var(--ios-red); transition: background-color 0.2s, color 0.2s;
     }
-    .clear-list-btn.is-confirm {
-      background: var(--ios-red); color: #FFFFFF;
-    }
+    .clear-list-btn.is-confirm { background: var(--ios-red); color: #FFFFFF; }
 
     .preview-grid { display: grid; grid-template-columns: 1fr; gap: 0.85rem; padding-bottom: 0.5rem; }
     @media (min-width: 640px) { .preview-grid { grid-template-columns: 1fr 1fr; } }
 
-    /* Карточка страницы + Drag & Drop + Клик на полный экран */
+    /* Карточка страницы */
     .page-card {
       padding: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem;
       cursor: grab; touch-action: pan-y; user-select: none;
       transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
     }
     .page-card:active { cursor: grabbing; }
-    .page-card.is-dragging {
-      opacity: 0.45; transform: scale(0.97);
-      border-color: var(--ios-blue); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
-    }
+    .page-card.is-dragging { opacity: 0.45; transform: scale(0.97); border-color: var(--ios-blue); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28); }
     .page-card-head { display: flex; align-items: center; justify-content: space-between; }
     .page-badge-wrap { display: inline-flex; align-items: center; gap: 0.35rem; }
     .page-badge { font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 0.5rem; background: var(--ios-blue-soft); color: var(--ios-blue); }
@@ -531,7 +506,6 @@
   </style>
 </head>
 <body>
-  <!-- Тост-уведомление -->
   <div id="iosToast" class="ios-toast" role="status" aria-live="polite">
     <span class="toast-dot"></span>
     <span id="toastText">Готово</span>
@@ -539,14 +513,12 @@
 
   <div id="drawerBackdrop" class="drawer-backdrop"></div>
 
-  <!-- Полноэкранный просмотр листа по клику -->
+  <!-- Полноэкранный просмотр листа -->
   <div id="pageLightbox" class="lightbox-modal" role="dialog" aria-modal="true">
     <div class="lightbox-bar">
       <div style="font-size:0.95rem;font-weight:700;" id="lightboxTitle">Лист 1</div>
       <div class="header-actions">
-        <button id="lightboxRotateBtn" type="button" class="pill-btn" style="background:rgba(255,255,255,0.12);color:#FFFFFF;">
-          ↻ Повернуть
-        </button>
+        <button id="lightboxRotateBtn" type="button" class="pill-btn" style="background:rgba(255,255,255,0.12);color:#FFFFFF;">↻ Повернуть</button>
         <button id="closeLightboxBtn" type="button" class="circle-close" style="background:rgba(255,255,255,0.14);color:#FFFFFF;" aria-label="Закрыть">✕</button>
       </div>
     </div>
@@ -646,12 +618,8 @@
       </div>
       <div id="modalPagesContainer" class="drawer-body" style="padding:1rem;margin-top:0;"></div>
       <div class="action-grid" style="padding:1rem;border-top:1px solid var(--ios-separator);">
-        <button id="modalRestoreBtn" type="button" class="media-btn" style="background:var(--ios-input);font-size:0.85rem;">
-          В редактор
-        </button>
-        <button id="modalDownloadBtn" type="button" class="ios-primary-btn" style="padding:0.7rem 1rem;font-size:0.85rem;">
-          Скачать заново
-        </button>
+        <button id="modalRestoreBtn" type="button" class="media-btn" style="background:var(--ios-input);font-size:0.85rem;">В редактор</button>
+        <button id="modalDownloadBtn" type="button" class="ios-primary-btn" style="padding:0.7rem 1rem;font-size:0.85rem;">Скачать заново</button>
       </div>
     </div>
   </div>
@@ -825,25 +793,40 @@
 
   <script>
     const BOT_WORKER_URL = 'https://shrill-pond-333d.svatoslav20092022.workers.dev';
-
     const $ = (id) => document.getElementById(id);
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    const isTgApp = Boolean(tg && tg.initData && tg.platform && tg.platform !== 'unknown');
 
-    if (isTgApp) {
-      tg.ready();
-      tg.expand();
-      document.body.classList.add('is-tg-app');
-      $('bottomBar').classList.add('hidden');
+    function getTgWebApp() {
+      return window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     }
 
+    function checkIsTgApp() {
+      const app = getTgWebApp();
+      return Boolean(app && app.initData && app.initData.length > 0);
+    }
+
+    let tg = getTgWebApp();
+    let isTgApp = checkIsTgApp();
+
+    function initTelegramShell() {
+      tg = getTgWebApp();
+      isTgApp = checkIsTgApp();
+      if (isTgApp) {
+        tg.ready();
+        tg.expand();
+        document.body.classList.add('is-tg-app');
+        $('bottomBar').classList.add('hidden');
+      }
+    }
+
+    initTelegramShell();
+
     function haptic(type = 'light') {
-      if (isTgApp && tg.HapticFeedback) {
+      if (isTgApp && tg?.HapticFeedback) {
         type === 'success' ? tg.HapticFeedback.notificationOccurred('success') : tg.HapticFeedback.impactOccurred(type);
       }
     }
 
-    // Тост-уведомления в стиле iOS
+    // Тост-уведомления
     const iosToast = $('iosToast'), toastText = $('toastText');
     let toastTimer = null;
 
@@ -852,7 +835,7 @@
       iosToast.classList.toggle('is-error', isError);
       iosToast.classList.add('is-visible');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => iosToast.classList.remove('is-visible'), 2600);
+      toastTimer = setTimeout(() => iosToast.classList.remove('is-visible'), 2800);
     }
 
     // Ленивая загрузка внешних библиотек
@@ -952,10 +935,7 @@
       lightboxImg.style.filter = scanModeEl.checked ? 'grayscale(100%) contrast(155%) brightness(108%)' : 'none';
     }
 
-    function closeLightbox() {
-      pageLightbox.classList.remove('is-open');
-      lightboxIndex = null;
-    }
+    function closeLightbox() { pageLightbox.classList.remove('is-open'); lightboxIndex = null; }
 
     $('closeLightboxBtn').addEventListener('click', closeLightbox);
     $('lightboxStage').addEventListener('click', (e) => { if (e.target === $('lightboxStage')) closeLightbox(); });
@@ -976,7 +956,7 @@
       }
     });
 
-    // Тема «Мягкий графит» и Liquid Glass
+    // Тема и Liquid Glass
     const themeSegmented = $('themeSegmented'), themeLightBtn = $('themeLightBtn'), themeDarkBtn = $('themeDarkBtn');
     let currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 
@@ -990,7 +970,7 @@
       themeSegmented.setAttribute('data-active', theme);
       themeDarkBtn.style.color = isDark ? 'var(--ios-text)' : 'var(--ios-text-secondary)';
       themeLightBtn.style.color = isDark ? 'var(--ios-text-secondary)' : 'var(--ios-text)';
-      if (isTgApp) { tg.setHeaderColor?.(bgHex); tg.setBackgroundColor?.(bgHex); }
+      if (isTgApp && tg) { tg.setHeaderColor?.(bgHex); tg.setBackgroundColor?.(bgHex); }
     }
 
     applyTheme(currentTheme);
@@ -1021,7 +1001,7 @@
     liquidGlassToggle.addEventListener('change', () => { syncLiquidGlass(); haptic('light'); });
     liquidIntensitySlider.addEventListener('input', syncLiquidGlass);
 
-    // Поля документа, формат и история ручных названий
+    // Поля документа, формат и история названий
     const segmentedControl = $('segmentedControl'), tabAutoBtn = $('tabAutoBtn'), tabManualBtn = $('tabManualBtn');
     const autoFieldsBlock = $('autoFieldsBlock'), manualFieldsBlock = $('manualFieldsBlock'), manualFilenameInput = $('manualFilenameInput');
     const nameHistoryWrap = $('nameHistoryWrap'), nameHistoryList = $('nameHistoryList');
@@ -1099,7 +1079,7 @@
     dateInputEl.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
     if (localStorage.getItem('dz_lastName')) lastNameEl.value = localStorage.getItem('dz_lastName');
-    else if (isTgApp && tg.initDataUnsafe?.user?.last_name) lastNameEl.value = tg.initDataUnsafe.user.last_name;
+    else if (tg?.initDataUnsafe?.user?.last_name) lastNameEl.value = tg.initDataUnsafe.user.last_name;
 
     if (localStorage.getItem('dz_className')) classNameEl.value = localStorage.getItem('dz_className');
     if (localStorage.getItem('dz_manualFilename')) manualFilenameInput.value = localStorage.getItem('dz_manualFilename');
@@ -1194,9 +1174,7 @@
     switchTab(activeTab);
     switchFormat(selectedFormat);
 
-    // ==========================================
-    // БЫСТРАЯ ОЧИСТКА ВСЕХ ЛИСТОВ
-    // ==========================================
+    // Быстрая очистка всех листов
     function resetClearBtnState() {
       clearTimeout(clearConfirmTimer);
       clearConfirmTimer = null;
@@ -1219,9 +1197,7 @@
       }
     });
 
-    // ==========================================
-    // ЗАГРУЗКА ФОТО (С УМНОЙ СОРТИРОВКОЙ ПО ИМЕНИ) И PDF
-    // ==========================================
+    // Загрузка фото и PDF
     $('cameraBtn').addEventListener('click', () => cameraInput.click());
     $('galleryBtn').addEventListener('click', () => galleryInput.click());
     cameraInput.addEventListener('change', (e) => { handleFiles(e.target.files); cameraInput.value = ''; });
@@ -1337,6 +1313,7 @@
     }
 
     function syncMainActionButton() {
+      initTelegramShell();
       const has = images.length > 0;
       generateBtn.disabled = !has;
       generateBtn.textContent = selectedFormat === 'pdf' ? 'Создать PDF (.pdf)' : 'Создать Word (.docx)';
@@ -1349,7 +1326,7 @@
 
       if (!has) resetClearBtnState();
 
-      if (isTgApp && tg.MainButton) {
+      if (isTgApp && tg?.MainButton) {
         if (has) {
           tg.MainButton.setText(`${selectedFormat === 'pdf' ? 'Собрать PDF' : 'Собрать Word'} (${pluralLists(images.length)})`);
           tg.MainButton.show(); tg.MainButton.enable();
@@ -1357,9 +1334,7 @@
       }
     }
 
-    // ==========================================
-    // СОРТИРОВКА КАРТОЧЕК ПЕРЕТАСКИВАНИЕМ + КЛИК НА ПОЛНЫЙ ЭКРАН
-    // ==========================================
+    // Сортировка карточек перетаскиванием + клик на полный экран
     let dragFromIdx = null;
     let pointerStartPos = null;
     let activePointerId = null;
@@ -1461,9 +1436,7 @@
       });
     }
 
-    // ==========================================
-    // ИСТОРИЯ ДОКУМЕНТОВ (IndexedDB) + «В РЕДАКТОР»
-    // ==========================================
+    // История документов (IndexedDB) + «В редактор»
     const DB_NAME = 'dz_history_db', STORE_NAME = 'documents';
     const historyListEl = $('historyList'), historyCountLabel = $('historyCountLabel');
     const historyBadge = $('historyBadge'), clearHistoryBtn = $('clearHistoryBtn');
@@ -1552,24 +1525,27 @@
       historyBadge.classList.toggle('hidden', !items.length);
     }
 
-    // Отправка файла в личку через Cloudflare Worker (внутри Telegram) или обычное скачивание
+    // Отправка файла боту через Cloudflare Worker или локальное скачивание
     async function sendOrDownloadFile(blob, filename) {
-      if (isTgApp && tg.initData && BOT_WORKER_URL) {
+      initTelegramShell();
+      const currentInitData = getTgWebApp()?.initData || '';
+
+      if (currentInitData && BOT_WORKER_URL) {
         try {
           const form = new FormData();
-          form.append('initData', tg.initData);
+          form.append('initData', currentInitData);
           form.append('file', blob, filename);
 
           const res = await fetch(BOT_WORKER_URL, { method: 'POST', body: form });
           const data = await res.json();
 
           if (data.ok) {
-            showToast('Файл отправлен в чат с ботом');
+            showToast('Файл отправлен боту в Telegram');
             return;
           }
-          throw new Error(data.error || 'Ошибка отправки в Telegram');
+          throw new Error(data.error || `Ошибка сервера (${res.status})`);
         } catch (err) {
-          showToast('Не удалось отправить боту, скачиваем локально...', true);
+          showToast(`Ошибка бота: ${err.message}`, true);
         }
       }
 
@@ -1657,9 +1633,7 @@
 
     updateHistoryBadge();
 
-    // ==========================================
-    // ОБРАБОТКА ФОТО И СБОРКА ДОКУМЕНТА
-    // ==========================================
+    // Обработка фото и сборка документа
     function processImage(item, applyScan) {
       return new Promise((resolve) => {
         const img = new Image();
@@ -1705,7 +1679,7 @@
       if (!images.length) return;
       generateBtn.disabled = true;
       generateBtn.textContent = 'Собираем документ...';
-      if (isTgApp && tg.MainButton) { tg.MainButton.showProgress(); tg.MainButton.disable(); }
+      if (isTgApp && tg?.MainButton) { tg.MainButton.showProgress(); tg.MainButton.disable(); }
 
       try {
         const last = lastNameEl.value.trim() || 'Иванов';
@@ -1778,7 +1752,7 @@
         await saveToHistory({ id: Date.now(), filename, format: selectedFormat, pageCount: pages.length, size: blob.size, createdAt: Date.now(), pages: pages.map(p => p.dataUrl), blob });
         haptic('success');
 
-        if (!isTgApp) {
+        if (!checkIsTgApp()) {
           showToast(`${selectedFormat.toUpperCase()} собран (${formatSize(blob.size)})`);
         }
 
@@ -1792,12 +1766,12 @@
         showToast('Ошибка: ' + err.message, true);
       } finally {
         syncMainActionButton();
-        if (isTgApp && tg.MainButton) { tg.MainButton.hideProgress(); tg.MainButton.enable(); }
+        if (isTgApp && tg?.MainButton) { tg.MainButton.hideProgress(); tg.MainButton.enable(); }
       }
     }
 
     generateBtn.addEventListener('click', generateDocument);
-    if (isTgApp && tg.MainButton) tg.MainButton.onClick(generateDocument);
+    if (tg?.MainButton) tg.MainButton.onClick(generateDocument);
   </script>
 </body>
 </html>
